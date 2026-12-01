@@ -52,9 +52,8 @@ def build_features(pairs: pd.DataFrame) -> pd.DataFrame:
     """One row per (subnet, w) with AGG_FEATURES."""
     per_dst = pairs.groupby([*KEY, "dst"], as_index=False)[["pkts", "flows", "bytes", "udp_pkts"]].sum()
     total = per_dst.groupby(KEY)["pkts"].transform("sum")
-    if (total <= 0).any():
-        raise ValueError(f"{int((total <= 0).groupby([per_dst.subnet, per_dst.w]).first().sum())} "
-                         "windows have zero packets, entropy is undefined")
+    # Only zero-packet tails of spread flows: no traffic, so no row, like an empty window (labeling does the same).
+    per_dst, total = per_dst[total > 0], total[total > 0]
     p = per_dst["pkts"] / total
     # 0 * log(0) is 0 by convention, and the np.where keeps the log of 0 from warning.
     per_dst["h"] = -(p * np.log2(np.where(p > 0, p, 1.0)))

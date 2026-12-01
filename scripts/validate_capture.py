@@ -36,7 +36,7 @@ def scan_flows(capture: str, settings: dict) -> dict:
     Attacker flows are taken among flows into the victim subnets only, as the pipeline does after cleaning.
     That leaves out CICFlowMeter's misread ARP rows (8.6.0.1 to 8.0.6.4, protocol 0).
     """
-    out = {"rows": {}, "bad_ts": 0, "per_minute": [], "attacker": []}
+    out = {"rows": {}, "bad_ts": 0, "per_minute": [], "attacker": [], "benign": []}
     for session, path in config.CAPTURE_FILES[capture]["csvs"].items():
         out["rows"][session] = 0
         for chunk in pd.read_csv(path, usecols=READ_COLUMNS, chunksize=500_000):
@@ -51,8 +51,13 @@ def scan_flows(capture: str, settings: dict) -> dict:
             att = labeling.is_attacker(victim, {capture: settings})
             out["attacker"].append(victim.loc[att, ["ts", "Src IP", "Dst IP", "Src Port", "Dst Port", "Protocol",
                                                     "Flow Duration", "Total Fwd Packet"]])
+            ben = victim[~att]
+            out["benign"].append(pd.DataFrame({"minute": ben.ts // 60 * 60,
+                                               "subnet": ben["Dst IP"].str.rsplit(".", n=1).str[0] + ".0/24"})
+                                 .value_counts())
     out["per_minute"] = pd.concat(out["per_minute"]).groupby(level=0).sum().sort_index()
     out["attacker"] = pd.concat(out["attacker"], ignore_index=True)
+    out["benign"] = pd.concat(out["benign"]).groupby(level=[0, 1]).sum()
     return out
 
 
@@ -112,6 +117,7 @@ def check_runs(r: Report, capture: str, log: pd.DataFrame, attacker: pd.DataFram
         r.add("4 timing", row.run_id, f"first {first:+d} s, last {last:+d} s after end",
               f"first within {slack} s, last <= {timeout} s", PASS if abs(first) <= slack and last <= timeout else FAIL)
         r.add("4 volume", row.run_id, f"{len(a)} flows, {int(a['Total Fwd Packet'].sum())} fwd packets", "-", PASS)
+        check_coverage(r, row, a)
         hit = set(a["Dst IP"])
         r.add("5 targets", row.run_id, len(hit), int(row.dst), PASS if len(hit) == row.dst else FAIL)
         listed = read_targets(capture, row.run_id)
@@ -132,6 +138,54 @@ def check_runs(r: Report, capture: str, log: pd.DataFrame, attacker: pd.DataFram
             if flipped.any():
                 r.add("5 flipped flows", row.run_id, f"{int(flipped.sum())} flows with the ports swapped",
                       "info: CICFlowMeter splits the echoed conversation", PASS)
+
+
+QUIET_MIN_MINUTES = 3
+
+
+def check_coverage(r: Report, row, a: pd.DataFrame) -> None:
+    """4 coverage: every whole minute of the run holds attacker traffic into the run's subnet.
+
+    A flow counts in every minute it is active (start to start + duration), as `spread` sees it.
+    First and last flow alone miss a run that stops in the middle (sesi A, A-C08).
+    """
+    w = config.WINDOW_SECONDS
+    a = a[a["Dst IP"].str.rsplit(".", n=1).str[0] + ".0/24" == row.subnet]
+    start = a.ts.to_numpy()
+    end = start + a["Flow Duration"].fillna(0).clip(lower=0).to_numpy() / 1e6
+    minutes = np.arange(-(-row.start_ts // w) * w, row.end_ts // w * w, w)
+    empty = [m for m in minutes if not ((start < m + w) & (end >= m)).any()]
+    where = ", ".join(f"+{(m - row.start_ts) // 60} min" for m in empty[:12])
+    r.add("4 coverage", row.run_id, f"{len(minutes) - len(empty)} of {len(minutes)} minutes with attack"
+          + (f" (empty: {where})" if empty else ""), "every minute", PASS if not empty else FAIL)
+
+
+def check_background(r: Report, log: pd.DataFrame, benign: pd.Series, per_minute: pd.Series, prefixes: list[str]) -> None:
+    """10 background: non-attacker traffic into each victim subnet in every minute from the first run
+    to the last, and the benign brackets before and after the runs (PLAN_DATASET: 60 min each)."""
+    w = config.WINDOW_SECONDS
+    runs = log[labeling.run_kinds(log) != labeling.TEST]
+    if runs.empty:
+        return
+    minutes = np.arange(runs.start_ts.min() // w * w, runs.end_ts.max() // w * w + w, w)
+    for prefix in prefixes:
+        subnet = prefix + "0/24"
+        have = benign.xs(subnet, level="subnet") if subnet in benign.index.get_level_values("subnet") else pd.Series(dtype=int)
+        quiet = np.setdiff1d(minutes, have[have > 0].index.to_numpy())
+        stretches = []
+        if len(quiet):
+            cut = np.flatnonzero(np.diff(quiet) > w)
+            stretches = [(a, b) for a, b in zip(quiet[np.r_[0, cut + 1]], quiet[np.r_[cut, len(quiet) - 1]])
+                         if (b - a) // w + 1 >= QUIET_MIN_MINUTES]
+        # Single quiet minutes happen between scheduler slots; a stretch means the benign clients stopped.
+        r.add("10 background", subnet, f"{len(quiet)} quiet minutes, {len(stretches)} stretches of "
+              f">= {QUIET_MIN_MINUTES} min", "no stretch", PASS if not stretches else WARN)
+        for a, b in stretches:
+            r.add("10 quiet", subnet, f"{pd.Timestamp(int(a), unit='s')} to {pd.Timestamp(int(b), unit='s')}", "-", WARN)
+    before = int(runs.start_ts.min() - per_minute.index.min())
+    after = int(per_minute.index.max() + w - runs.end_ts.max())
+    for name, secs in (("before first run", before), ("after last run", after)):
+        r.add("10 benign bracket", name, f"{secs // 60} min", ">= 60 min", PASS if secs >= 3600 else WARN)
 
 
 def check_unlogged(r: Report, capture: str, log: pd.DataFrame, attacker: pd.DataFrame) -> None:
@@ -209,6 +263,7 @@ def main() -> int:
     check_runs(r, capture, log, scan["attacker"])
     check_unlogged(r, capture, log, scan["attacker"])
     check_windows_and_gaps(r, log, scan["per_minute"])
+    check_background(r, log, scan["benign"], scan["per_minute"], settings["victim_prefixes"])
     check_design(r, log)
 
     table = r.frame()

@@ -74,9 +74,10 @@ def main() -> None:
 
     # 2 timeline (all windows keep their status so the exclusions are visible, labels of hold-out hidden)
     windows = io.read_artifact(config.WINDOWS_LABELED)
+    windows = windows[~windows.capture.isin(config.HOLDOUT_CAPTURES)]
     fig, ax = plt.subplots(figsize=(14, 3.5))
     t = windows.window_start
-    shown = windows.status.isin(list(config.USABLE_STATUSES)) & ~windows.group.isin(config.HOLDOUT_RUNS)
+    shown = windows.status.isin(list(config.USABLE_STATUSES))
     ax.semilogy(t, windows.n_pkts.clip(lower=1), color="lightgray", lw=0.6, label="all windows")
     ax.scatter(t[windows.status == "exclude_unlogged"], windows.n_pkts[windows.status == "exclude_unlogged"].clip(lower=1),
                s=8, color="black", label="excluded unlogged")

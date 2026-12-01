@@ -55,7 +55,7 @@ def main() -> None:
     summary.to_csv(OUT / "summary.csv", index=False)
     summary.to_csv(config.TABLES / "ablation.csv", index=False)
     (OUT / "config.json").write_text(json.dumps({k: config.snapshot()[k] for k in
-                                                 ("SEED", "CV_FOLDS", "WINDOW_ASSIGNMENT", "HOLDOUT_RUNS", "FEATURE_SETS",
+                                                 ("SEED", "CV_FOLDS", "WINDOW_ASSIGNMENT", "HOLDOUT_CAPTURES", "FEATURE_SETS",
                                                   "FEATURE_GROUPS", "ARTIFACT_FLOW_COLUMNS")}, indent=2))
     (OUT / "note.txt").write_text("Phase 9 ablation: agg_flow with feature groups removed one at a time, plus the "
                                  "D19 artifact columns (Bwd, TCP flag) added back, the PDF 3.2.2.4 removals "

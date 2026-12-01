@@ -3,7 +3,7 @@ import pandas as pd
 
 from carpet import config, io, split
 
-META = ["subnet", "w", "window_start", "run_id", "group", "subclass", "label", "status", "near_attack"]
+META = ["subnet", "w", "window_start", "capture", "run_id", "group", "subclass", "label", "status", "near_attack"]
 
 
 def load_table() -> pd.DataFrame:
@@ -25,6 +25,9 @@ def load_table() -> pd.DataFrame:
 def trainval(df: pd.DataFrame) -> pd.DataFrame:
     """The only way modeling code gets rows: the hold-out never passes through here."""
     out = df[df.partition == split.TRAINVAL].reset_index(drop=True)
-    if out.group.isin(config.HOLDOUT_RUNS).any():
-        raise ValueError("hold-out run leaked into trainval")
+    if out.capture.isin(config.HOLDOUT_CAPTURES).any():
+        raise ValueError("hold-out capture leaked into trainval")
+    code_check = sorted(set(out.capture) & set(config.CODE_CHECK_CAPTURES))
+    if code_check:
+        raise ValueError(f"captures {code_check} only test the code, they must not train a model")
     return out

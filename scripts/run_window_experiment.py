@@ -47,7 +47,7 @@ def run() -> None:
     pd.DataFrame(rows).to_csv(OUT / "summary.csv", index=False)
     pd.concat(per_status).to_csv(OUT / "recall_by_status.csv", index=False)
     (OUT / "config.json").write_text(json.dumps({k: config.snapshot()[k] for k in
-                                                 ("SEED", "CV_FOLDS", "HOLDOUT_RUNS", "WINDOW_ASSIGNMENT")}, indent=2))
+                                                 ("SEED", "CV_FOLDS", "HOLDOUT_CAPTURES", "WINDOW_ASSIGNMENT")}, indent=2))
     (OUT / "note.txt").write_text(f"D21 window assignment = {config.WINDOW_ASSIGNMENT}. {SET}, phase 8 params, "
                                   "CV on trainval only, hold-out not read.\n")
 

@@ -105,28 +105,40 @@ def label_windows(counts: pd.DataFrame, log: pd.DataFrame) -> pd.DataFrame:
     Hard benign runs (D26) are logged like attacks so their windows can be named, but they are
     negatives: subclass benign_hard, label 0, never weak, and they do not count as attack times.
     """
+    # A window holding only zero-packet tails of spread flows has no traffic: no row, like an empty window.
+    counts = counts[counts["n_pkts"] > 0].reset_index(drop=True)
     kinds = run_kinds(log)
     w = counts["w"].to_numpy()
     end = w + config.WINDOW_SECONDS
     attackers = counts["attacker_flows"].to_numpy()
     loud = (attackers > config.UNLOGGED_MIN_FLOWS) | (counts["attacker_pkts"].to_numpy() > config.UNLOGGED_MIN_PKTS)
     n = len(counts)
-    test, partial, near, touched = (np.zeros(n, bool) for _ in range(4))
+    test, failed, partial, near, touched = (np.zeros(n, bool) for _ in range(5))
     run_id = np.full(n, NO_RUN, dtype=object)
     kind = np.full(n, "", dtype=object)
     buf = config.BOUNDARY_BUFFER_SECONDS
-    for r, k in zip(log.itertuples(), kinds):
-        overlap = (end > r.start_ts) & (w <= r.end_ts)
+    subnet = counts["subnet"].to_numpy()
+    # Hard benign first, so an attack run overlapping a benign phase (D30) wins the window.
+    order = np.argsort(kinds.to_numpy() != BENIGN_HARD, kind="stable")
+    for r, k in zip(log.iloc[order].itertuples(), kinds.iloc[order]):
+        # A run belongs to the subnet it targets. The other subnet in the same minute is not part of it.
+        same_subnet = (subnet == r.subnet) | (r.subnet == config.ALL_SUBNETS)
+        overlap = same_subnet & (end > r.start_ts) & (w <= r.end_ts)
         touched |= overlap
         if k == TEST:
             test |= overlap
             continue
-        inside = (w >= r.start_ts) & (end <= r.end_ts)
+        if r.run_id in config.FAILED_RUN_IDS:
+            # D29: the log does not describe what was sent. Neither carpet nor benign, so out.
+            failed |= overlap
+            near |= same_subnet & ~overlap & (end > r.start_ts - buf) & (w <= r.end_ts + buf)
+            continue
+        inside = same_subnet & (w >= r.start_ts) & (end <= r.end_ts)
         run_id[inside] = r.run_id
         kind[inside] = k
         partial |= overlap & ~inside
         # A flow can start a little before or after the logged edges, so the neighbours go too.
-        near |= ~overlap & (end > r.start_ts - buf) & (w <= r.end_ts + buf)
+        near |= same_subnet & ~overlap & (end > r.start_ts - buf) & (w <= r.end_ts + buf)
 
     in_run = run_id != NO_RUN
     in_attack_run = np.isin(kind, [CARPET, FOCUSED])
@@ -135,8 +147,8 @@ def label_windows(counts: pd.DataFrame, log: pd.DataFrame) -> pd.DataFrame:
 
     # First match wins. The order is the rule book, so it is written down once, here.
     status = np.select(
-        [test, partial, in_attack_run & (attackers == 0), in_run, unlogged, near],
-        [Status.EXCLUDE_TEST, Status.EXCLUDE_BOUNDARY, Status.OK_WEAK, Status.OK,
+        [test, failed, partial, in_attack_run & (attackers == 0), in_run, unlogged, near],
+        [Status.EXCLUDE_TEST, Status.EXCLUDE_FAILED, Status.EXCLUDE_BOUNDARY, Status.OK_WEAK, Status.OK,
          Status.EXCLUDE_UNLOGGED, Status.EXCLUDE_BOUNDARY],
         default=Status.OK).astype(str)
     usable_run = in_run & np.isin(status, list(config.USABLE_STATUSES))
@@ -176,7 +188,7 @@ def check_windows(windows: pd.DataFrame, log: pd.DataFrame) -> None:
         problems.append("label 1 and subclass carpet disagree")
     usable = windows[windows.status.isin(list(config.USABLE_STATUSES))]
     per_run = usable.run_id.value_counts()
-    runs = log.run_id[run_kinds(log) != TEST]
+    runs = log.run_id[(run_kinds(log) != TEST) & ~log.run_id.isin(config.FAILED_RUN_IDS)]
     low = {r: int(per_run.get(r, 0)) for r in runs if per_run.get(r, 0) < config.MIN_USABLE_WINDOWS_PER_RUN}
     if low:
         problems.append(f"runs with fewer than {config.MIN_USABLE_WINDOWS_PER_RUN} usable windows: {low}")

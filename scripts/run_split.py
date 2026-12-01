@@ -3,7 +3,7 @@ import pandas as pd
 
 from carpet import config, io, split
 
-CONFIG_KEYS = ["SEED", "HOLDOUT_RUNS", "HOLDOUT_BENIGN_FRACTION", "CV_FOLDS"]
+CONFIG_KEYS = ["SEED", "HOLDOUT_CAPTURES", "CV_FOLDS"]
 
 
 def main() -> None:
@@ -22,6 +22,10 @@ def main() -> None:
     print(f"wrote {config.SPLIT.name} rows={len(s)}")
     with pd.option_context("display.width", 200, "display.max_colwidth", 80):
         print(table)
+    held = j[(j.partition == split.HOLDOUT) & in_run]
+    runs_held = held.groupby("subclass").run_id.nunique().to_dict()
+    print(f"hold-out captures {list(config.HOLDOUT_CAPTURES)}: {int((j.partition == split.HOLDOUT).sum())} windows, "
+          f"runs per subclass {runs_held or 'none (no hold-out capture is active)'}")
 
 
 if __name__ == "__main__":

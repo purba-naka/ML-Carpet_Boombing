@@ -18,7 +18,10 @@ def main() -> None:
         flows = windows.assign(flows)
         pieces += len(flows)
         parts.append(labeling.window_counts(flows))
-    labeled = labeling.label_windows(labeling.combine_counts(parts), log)
+    counts = labeling.combine_counts(parts)
+    empty = counts[counts.n_pkts == 0]
+    pieces -= int(empty.n_flows.sum())
+    labeled = labeling.label_windows(counts, log)
     labeling.check_windows(labeled, log)
 
     usable = labeled[labeled.status.isin(list(config.USABLE_STATUSES))]
@@ -36,7 +39,8 @@ def main() -> None:
     io.write_artifact(labeled, config.WINDOWS_LABELED, script="scripts/run_label.py",
                       config_keys=CONFIG_KEYS, inputs=(config.FLOWS_CLEAN,),
                       notes={**summary, "window_assignment": config.WINDOW_ASSIGNMENT,
-                             "empty_windows": "windows with no flow at all have no row"})
+                             "empty_windows": "windows with no flow or no packet at all have no row",
+                             "zero_packet_windows_dropped": len(empty)})
 
     config.TABLES.mkdir(parents=True, exist_ok=True)
     pd.crosstab(labeled.subclass, labeled.status).to_csv(config.TABLES / "label_subclass_status.csv")

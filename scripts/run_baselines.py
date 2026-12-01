@@ -57,7 +57,7 @@ def main() -> None:
         evaluate.per_group(oof).to_csv(OUT / f"{stem}_per_group.csv", index=False)
         evaluate.false_alarm_by_proximity(oof).to_csv(OUT / f"{stem}_false_alarm_by_proximity.csv")
     (OUT / "config.json").write_text(json.dumps({k: config.snapshot()[k] for k in
-                                                 ("SEED", "CV_FOLDS", "HOLDOUT_RUNS", "FEATURE_SETS")}, indent=2))
+                                                 ("SEED", "CV_FOLDS", "HOLDOUT_CAPTURES", "FEATURE_SETS")}, indent=2))
     (OUT / "note.txt").write_text("Phase 7: defaults only, no tuning. Hold-out untouched.\n")
     print(f"done in {time.time() - start:.0f}s -> {OUT}")
 

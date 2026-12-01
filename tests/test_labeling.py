@@ -151,3 +151,38 @@ def test_few_flows_with_many_attacker_packets_outside_runs_are_unlogged():
 def test_a_small_attacker_packet_trickle_stays_benign():
     out = labeling.label_windows(_counts(range(0, 3), [5, 5, 5], [31, 300, 0]), _log())
     assert (out.status == Status.OK).all()
+
+
+def test_a_run_labels_only_the_subnet_it_targets():
+    log = _log(("C1", "carpet", 0, 600))
+    other = _counts(range(0, 10), [0] * 10).assign(subnet="203.0.113.0/24")
+    out = labeling.label_windows(pd.concat([_counts(range(0, 10), [500] * 10), other], ignore_index=True), log)
+    hit = _by_minute(out[out.subnet == "198.51.100.0/24"])
+    miss = out[out.subnet == "203.0.113.0/24"]
+    assert (hit.loc[1:8, "subclass"] == Subclass.CARPET).all()
+    assert (miss.subclass == Subclass.BENIGN).all() and (miss.status == Status.OK).all()
+    assert (miss.run_id == labeling.NO_RUN).all()
+
+
+def test_failed_run_is_excluded_not_labeled(monkeypatch):
+    monkeypatch.setattr(config, "FAILED_RUN_IDS", frozenset({"C1"}))
+    log = _log(("C1", "carpet", 300, 900))
+    out = _by_minute(labeling.label_windows(_counts(range(0, 20), [0] * 20), log))
+    assert (out.loc[5:15, "status"] == Status.EXCLUDE_FAILED).all()
+    assert out.loc[[4, 16], "status"].tolist() == [Status.EXCLUDE_BOUNDARY] * 2
+    assert (out.label == 0).all()
+    labeling.check_windows(out.reset_index(drop=True), log)
+
+
+def test_hard_benign_on_every_subnet_and_attack_wins_overlap():
+    log = _log(("W1", "benign-wide", 0, 600), ("F1", "focused", 300, 900))
+    log.loc[0, "subnet"] = config.ALL_SUBNETS
+    log.loc[1, "subnet"] = "203.0.113.0/24"
+    other = _counts(range(0, 16), [0] * 5 + [50] * 10 + [0]).assign(subnet="203.0.113.0/24")
+    out = labeling.label_windows(pd.concat([_counts(range(0, 16), [0] * 16), other], ignore_index=True), log)
+    s1 = _by_minute(out[out.subnet == "198.51.100.0/24"])
+    s2 = _by_minute(out[out.subnet == "203.0.113.0/24"])
+    assert (s1.loc[1:8, "subclass"] == Subclass.BENIGN_HARD).all()
+    assert (s2.loc[1:3, "subclass"] == Subclass.BENIGN_HARD).all()
+    assert (s2.loc[[6, 7, 8, 9, 11, 12, 13], "subclass"] == Subclass.FOCUSED).all()
+    assert s2.loc[10, "status"] == Status.EXCLUDE_BOUNDARY  # edge of the benign phase

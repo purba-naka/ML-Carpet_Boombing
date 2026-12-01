@@ -111,7 +111,8 @@ def read_capture_log(capture: str) -> pd.DataFrame:
     elif list(log.columns) != LOG_COLUMNS:
         raise ValueError(f"{capture} attack_log columns {list(log.columns)} match neither "
                          f"{LOG_COLUMNS_S1} nor {LOG_COLUMNS}")
-    log = log.assign(capture=capture)[LOG_COLUMNS]
+    log = log[~log.run_id.isin(config.LOG_IGNORED_ROWS.get(capture, ()))]
+    log = log.assign(capture=capture)[LOG_COLUMNS].reset_index(drop=True)
     for c in LOG_INT_COLUMNS:
         log[c] = log[c].astype("int64")
     for c in LOG_NUMBER_COLUMNS:
@@ -128,7 +129,9 @@ def check_attack_log(log: pd.DataFrame) -> None:
     backwards = log.run_id[log.end_ts <= log.start_ts].tolist()
     if backwards:
         problems.append(f"end_ts <= start_ts in runs {backwards}")
-    for capture, runs in log.sort_values("start_ts").groupby("capture"):
+    # Hard benign phases may overlap attack runs (D30, the scheduler ran on its own clock). Attacks may not.
+    attacks = log[~log.scenario.str.startswith("benign-")]
+    for capture, runs in attacks.sort_values("start_ts").groupby("capture"):
         ids = runs.run_id.to_numpy()
         clash = runs.start_ts.to_numpy()[1:] < runs.end_ts.to_numpy()[:-1]
         if clash.any():
@@ -143,8 +146,28 @@ def check_attack_log(log: pd.DataFrame) -> None:
 
 def read_attack_log() -> pd.DataFrame:
     """The attack logs of every active capture, checked and stacked."""
-    log = pd.concat([read_capture_log(c) for c in config.ACTIVE_CAPTURES], ignore_index=True)
+    log = pd.concat([apply_benign_phases(read_capture_log(c), c) for c in config.ACTIVE_CAPTURES], ignore_index=True)
     check_attack_log(log)
+    return log
+
+
+def apply_benign_phases(log: pd.DataFrame, capture: str) -> pd.DataFrame:
+    """D30: hard benign rows take time and subnet from the capture's `benign_phases` file, if it has one.
+
+    The validator reads the raw log, the pipeline reads this. Every hard benign row must be in the file.
+    """
+    path = config.CAPTURE_FILES[capture].get("benign_phases")
+    if path is None:
+        return log
+    phases = pd.read_csv(path, dtype={"run_id": str, "subnet": str}).set_index("run_id")
+    hard = log.scenario.str.startswith("benign-")
+    missing = sorted(set(log.run_id[hard]) - set(phases.index))
+    extra = sorted(set(phases.index) - set(log.run_id[hard]))
+    if missing or extra:
+        raise ValueError(f"{capture} benign_phases: hard benign runs missing {missing}, unknown {extra}")
+    log = log.copy()
+    for col in ("start_ts", "end_ts", "subnet"):
+        log.loc[hard, col] = log.loc[hard, "run_id"].map(phases[col]).to_numpy()
     return log
 
 

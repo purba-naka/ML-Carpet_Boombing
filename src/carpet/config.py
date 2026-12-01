@@ -22,6 +22,11 @@ Unlogged attacks (D28). A window outside every run seeds an unlogged zone when i
 rule catches an unlogged send with a fixed source port: in the TA test capture 28 flows carried
 45,000 packets in one minute and slipped past the flow rule. 300 is about ten times the most
 attacker packets in any usable S1 benign window (31).
+
+Hold-out v2 (D25). A window is hold-out if and only if its capture is in `HOLDOUT_CAPTURES`. The
+v1 hold-out runs of S1 were seen, so they now train like every other S1 run.
+`CODE_CHECK_CAPTURES` may run through ingest, labels and split to test the code, but
+`table.trainval` refuses them, so they can never reach a model.
 """
 import json
 import os
@@ -45,19 +50,24 @@ CAPTURES = {
     "S1": {"victim_prefixes": ["198.51.100."], "attacker_ips": ["192.168.1.65"],
            "benign_sources": ["8.6.0.1"], "spoof_filter": {"proto": 17, "dst_port": 53},
            "flow_timeout_s": 120, "rows_expected": {"1": 3_833_012, "2": 2_444_150, "3": 3_490_688}},
-    "TA": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": [],
+    "TA": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": ["8.6.0.1"],
            "spoof_filter": None, "flow_timeout_s": 120, "rows_expected": None},
-    "A": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": [],
+    "TB": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": ["8.6.0.1"],
+           "spoof_filter": None, "flow_timeout_s": 120, "rows_expected": None},
+    "A": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": ["8.6.0.1", "10.0.0.1"],
           "spoof_filter": None, "flow_timeout_s": 120, "rows_expected": None},
-    "B": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": [],
+    "B": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": ["8.6.0.1", "10.0.0.1"],
           "spoof_filter": None, "flow_timeout_s": 120, "rows_expected": None},
 }
 CAPTURE_FILES = {
     "S1": {"csvs": {str(s): ROOT / f"dataset/csv/sesi{s}_all.csv/sesi{s}_all.csv" for s in (1, 2, 3)},
            "attack_log": ROOT / "dataset/Attack_log-20261109T113913Z-1-001/Attack_log/attack_log.csv"},
-    "TA": {"csvs": {"1": ROOT / "dataset2/sesiA_test_all.csv/sesiA_test_all.csv"},
-           "attack_log": ROOT / "dataset2/attack_log.csv"},
-    "A": {"csvs": {"1": ROOT / "dataset/sesiA/csv/sesiA_all.csv"}, "attack_log": ROOT / "dataset/sesiA/attack_log.csv"},
+    "TA": {"csvs": {"1": ROOT / "dataset/test_captures/TA/sesiA_test_all.csv/sesiA_test_all.csv"},
+           "attack_log": ROOT / "dataset/test_captures/TA/attack_log.csv"},
+    "TB": {"csvs": {"1": ROOT / "dataset/test_captures/TB/csv/sesiA_test_all.csv"},
+           "attack_log": ROOT / "dataset/test_captures/TB/attack_log.csv"},
+    "A": {"csvs": {"1": ROOT / "dataset/sesiA/csv/sesiA_all.csv"}, "attack_log": ROOT / "dataset/sesiA/attack_log.csv",
+          "benign_phases": ROOT / "dataset/sesiA/benign_phases.csv"},
     "B": {"csvs": {"1": ROOT / "dataset/sesiB/csv/sesiB_all.csv"}, "attack_log": ROOT / "dataset/sesiB/attack_log.csv"},
 }
 ACTIVE_CAPTURES = tuple(os.environ.get("CARPET_CAPTURES", "S1").split(","))
@@ -93,15 +103,38 @@ WINDOW_SECONDS = 60
 UDP = 17
 
 TEST_RUN_PREFIXES = ("TEST", "RETEST")
+
+# Log rows that do not belong to the capture, dropped when the log is read. The raw log is never edited.
+# A: TEST1-4 and RETEST (twice, same id) are rows from the 17 Nov test capture TA, before sesi A started.
+LOG_IGNORED_ROWS = {"A": ("TEST1", "TEST2", "TEST3", "TEST4", "RETEST")}
+
+# D29: logged runs whose traffic does not match the log. Every window of the run (plus the usual
+# 60 s buffer) is excluded, never labeled. Reason kept next to each run, evidence in
+# reports/tables/capture_validation_<capture>.csv (checks 4 and 5).
+FAILED_RUNS = {
+    "A": {
+        "A-C10": "no attacker flow into 203.0.113.0/24 during the whole run",
+        "A-C12": "no attacker flow into 203.0.113.0/24 during the whole run, benign background dead from 18:04 UTC",
+        "A-C08": "attack only in minutes 0, 10 and 11, minutes 1 to 9 empty",
+        "A-C04": "attack starts 552 s after start_ts, 9 of 12 minutes empty",
+        "A-C11": "attack starts 549 s after start_ts, 9 of 12 minutes empty, benign background nearly dead",
+    },
+}
+# D30: hard benign phases come from the benign scheduler, not from attack_log, when a capture has a
+# `benign_phases` file (CAPTURE_FILES). Its times replace the logged ones and `subnet` "*" means every
+# victim subnet. Sesi A: rebuilt from console screenshots, A-W04 from the edges of the benign client burst.
+ALL_SUBNETS = "*"
+
+FAILED_RUN_IDS = frozenset(r for runs in FAILED_RUNS.values() for r in runs)
 VALIDATE_START_SLACK_SECONDS = 5
 VALIDATE_MIN_RUN_GAP_SECONDS = 180
 
 LOG_DOMAINS = {
     "scenario": ("carpet", "carpet-low", "carpet-mid", "carpet-stealth", "focused",
                  "benign-wide", "benign-flash", "benign-sweep", "test"),
-    "rate_unit": ("pps", "us_interval"),
+    "rate_unit": ("pps", "us_interval", "-"),
     "n_src": ("1", "multi", "-"),
-    "proto": ("udp", "tcp", "-"),
+    "proto": ("udp", "tcp", "mixed", "-"),
     "spread": ("uniform", "skewed", "-"),
     "sport_mode": ("fixed", "random", "-"),
     "background": ("normal", "wide", "flash", "-"),
@@ -117,8 +150,8 @@ MIN_USABLE_WINDOWS_PER_RUN = 10
 # CSV Timestamp has no zone. Read as naive UTC it lines up with attack_log epochs (verified).
 TIMESTAMP_FORMAT = "%d/%m/%Y %I:%M:%S %p"
 
-HOLDOUT_RUNS = ("C10", "C11", "C9", "C12", "F2", "F6")
-HOLDOUT_BENIGN_FRACTION = 0.2
+HOLDOUT_CAPTURES = ("B",)
+CODE_CHECK_CAPTURES = ("TA", "TB")
 CV_FOLDS = 5
 
 # D23: randomized search over the PDF 3.2.4.4 parameters. RF max_features stops at 0.5: at 1.0 every
@@ -219,6 +252,7 @@ class Status(StrEnum):
     EXCLUDE_BOUNDARY = "exclude_boundary"
     EXCLUDE_UNLOGGED = "exclude_unlogged"
     EXCLUDE_TEST = "exclude_test"
+    EXCLUDE_FAILED = "exclude_failed"
 
 
 class Subclass(StrEnum):

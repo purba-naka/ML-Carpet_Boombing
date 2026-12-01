@@ -134,7 +134,7 @@ def main() -> None:
     pd.concat(scen).to_csv(OUT / "per_scenario_recall.csv", index=False)
 
     (OUT / "config.json").write_text(json.dumps({k: config.snapshot()[k] for k in
-                                                 ("SEED", "CV_FOLDS", "WINDOW_ASSIGNMENT", "HOLDOUT_RUNS", "FEATURE_SETS", "FEATURE_GROUPS")}, indent=2))
+                                                 ("SEED", "CV_FOLDS", "WINDOW_ASSIGNMENT", "HOLDOUT_CAPTURES", "FEATURE_SETS", "FEATURE_GROUPS")}, indent=2))
     (OUT / "note.txt").write_text(f"Phase 9 robustness: importance with every fold as judge ({N_PERM} permutations, per feature and per "
                                   f"group), {len(SEEDS)} model seeds, "
                                   f"{N_BOOT} run bootstraps, carpet recall by scenario, source count and status. "

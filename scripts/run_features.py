@@ -31,6 +31,8 @@ def main() -> None:
     agg = agg_table(start)
     flow = flow_table(start, list(config.FLOW_SUMMARY_COLUMNS))
     artifact = flow_table(start, list(config.ARTIFACT_FLOW_COLUMNS))
+    # Zero-packet windows have no aggregate row (features.build_features), so their flow summaries go too.
+    flow, artifact = (t.merge(agg[features.KEY], on=features.KEY) for t in (flow, artifact))
     windows = io.read_artifact(config.WINDOWS_LABELED, ["subnet", "w", "n_flows", "n_pkts"])
     joined = agg.merge(windows, on=["subnet", "w"], how="outer", validate="1:1", indicator=True)
     problems = []

@@ -43,7 +43,7 @@ def test_stale_input_poisons_everything_downstream(tmp_path, monkeypatch):
 
 def test_dict_config_survives_meta_roundtrip(tmp_path):
     p = tmp_path / "x.parquet"
-    _write(p, ["CAPTURE_SETTINGS", "HOLDOUT_RUNS", "LOG_DOMAINS"])
+    _write(p, ["CAPTURE_SETTINGS", "HOLDOUT_CAPTURES", "LOG_DOMAINS"])
     assert io.stale_keys(io.read_meta(p)) == []
 
 
