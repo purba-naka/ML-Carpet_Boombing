@@ -156,10 +156,43 @@ def run_model(name: str, role: str, params: dict, train: pd.DataFrame, test: pd.
             "false_alarms": len(false_alarms), **metrics, **boot}
 
 
+def train_only() -> None:
+    """Fit the declared models on all of trainval and save them. No test side, the hold-out is not read.
+
+    Same data, params and seed as --final, so --final later refits the same models (both are deterministic).
+    """
+    decl = json.loads(DECLARATION.read_text())
+    if sorted(config.ACTIVE_CAPTURES) != sorted(decl["training_captures"]):
+        sys.exit(f"--train-only needs CARPET_CAPTURES={','.join(decl['training_captures'])}, "
+                 f"got {','.join(config.ACTIVE_CAPTURES)}")
+    cols = list(decl["features"])
+    if cols != list(config.FEATURE_SETS[decl["feature_set"]]):
+        raise ValueError("feature set changed since the declaration")
+    train = table.trainval(table.load_table())
+    keys = pd.util.hash_pandas_object(train[["subnet", "w"]], index=False).sum()
+    config.MODELS.mkdir(parents=True, exist_ok=True)
+    for name, spec in decl["models"].items():
+        m = fit(name, spec["params"], train, cols)
+        proba = m.predict_proba(train[cols].to_numpy())[:, 1]
+        joblib.dump({"model": m, "features": cols, "params": spec["params"], "role": spec["role"],
+                     "d27_threshold": spec["d27_threshold"], "threshold": decl["main_threshold"],
+                     "trained_on": decl["training_captures"], "n_train": len(train),
+                     "n_train_pos": int(train.label.sum()), "train_keys_hash": int(keys),
+                     "declaration": decl["decision"], "trained_by": "run_final.py --train-only"},
+                    config.MODELS / f"final_pl12_{name}.joblib")
+        print(f"{name} ({spec['role']}): trained on {len(train)} windows ({int(train.label.sum())} carpet), "
+              f"train recall {float((proba[train.label == 1] >= 0.5).mean()):.3f}, "
+              f"train fpr {float((proba[train.label == 0] >= 0.5).mean()):.3f} "
+              f"-> models/final_pl12_{name}.joblib")
+
+
 def main() -> None:
     start = time.time()
+    if len(sys.argv) == 2 and sys.argv[1] == "--train-only":
+        return train_only()
     if len(sys.argv) != 2 or sys.argv[1] not in ("--rehearse", "--final"):
-        sys.exit("usage: run_final.py --rehearse | --final   (no flag guesswork: a typo must not run the real thing)")
+        sys.exit("usage: run_final.py --train-only | --rehearse | --final   "
+                 "(no flag guesswork: a typo must not run the real thing)")
     rehearse = sys.argv[1] == "--rehearse"
     out, figures = (REHEARSAL, REHEARSAL) if rehearse else (FINAL, FIG)
     out.mkdir(parents=True, exist_ok=True)

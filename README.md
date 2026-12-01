@@ -174,6 +174,7 @@ Dikunci sebelum sesi B ada:
 - Ambang 0,5 untuk angka utama, ditambah ambang D27: **RF 0,379**, **XGB 0,413**.
 
 ### 3.13 Uji akhir: `run_final.py`
+- `--train-only` (dengan `CARPET_CAPTURES=S1,A`): latih RF dan XGB sesuai deklarasi di seluruh S1 + A, lalu simpan ke `models/final_pl12_rf.joblib` dan `final_pl12_xgb.joblib`. Sesi B tidak dibaca. Model ini sama dengan yang nanti dilatih `--final` (deterministik; RF hanya berbeda sekitar 1e-16 karena pembulatan paralel, keputusan 0/1 sama). Isi file: `model` (pipeline imputer + classifier), `features` (45 kolom berurutan), `threshold` 0,5, `d27_threshold`, dan metadata data latih.
 - `--rehearse`: jalur kode yang sama, tapi fold 0 dipakai sebagai hold-out tiruan. Untuk menemukan bug tanpa membuang hold-out.
 - `--final`: latih di seluruh S1 + A, uji di sesi B **satu kali**. Hanya membaca deklarasi. Menolak dijalankan kalau hasil final sudah ada, atau kalau tangkapan aktif bukan `S1,A,B`. Keluaran:
   - metrik di ambang 0,5 dan D27 untuk RF, XGB, dan aturan satu ambang di baris uji yang sama;
