@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Skema Capture Sesi B</title>
+<style>
+  @page { size: A4 landscape; margin: 11mm 12mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; color: #222; line-height: 1.33; }
+  h1 { font-size: 17pt; margin: 0 0 2px; }
+  .sub { color: #666; margin-bottom: 8px; }
+  h2 { font-size: 12pt; margin: 11px 0 4px; border-bottom: 1.5px solid #333; padding-bottom: 2px; }
+  ul, ol { margin: 3px 0 3px 18px; padding: 0; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; }
+  th, td { border: 1px solid #999; padding: 3px 6px; text-align: left; }
+  th { background: #e8e8e8; }
+  tr.c td:nth-child(3) { color: #b00000; font-weight: 600; }
+  tr.f td:nth-child(3) { color: #0047a0; font-weight: 600; }
+  tr.w td:nth-child(3) { color: #2b7a2b; font-weight: 600; }
+  tr.w { background: #f3faf3; }
+  b.hl { background: #fff2b3; padding: 0 2px; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f2f2f2; padding: 0 3px; }
+  .box { border: 1.5px solid #c00; background: #fff5f5; padding: 5px 10px; margin-top: 7px; }
+  .two { display: flex; gap: 18px; }
+  .two > div { flex: 1; }
+  .pb { page-break-before: always; }
+  .note { font-size: 9pt; margin-top: 5px; }
+  .note p { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<h1>Skema Capture PNETLab: Sesi B (data uji akhir, 20 run)</h1>
+<div class="sub">Deteksi DDoS carpet bombing. Dijalankan di hari lain setelah Sesi A selesai. Estimasi ≈ 7,5 jam: 1 jam normal + 20 × 16 menit + 1 jam normal.</div>
+
+<div class="two">
+<div>
+<h2>1. Aturan umum</h2>
+<ul>
+  <li><b>Semua setelan sama persis dengan Sesi A versi 2</b>: bagian 0 (persiapan testbed), 1 (setelan umum), 4 (arti kolom dan trafik normal), 5 (log), dan 6 (wajib disimpan).</li>
+  <li>Testbed, versi dan flow timeout CICFlowMeter, kumpulan 100 IP palsu, dan klien trafik normal <b>tidak diubah</b> dari Sesi A.</li>
+  <li>Di log, kolom <code>capture</code> = <b>B</b>. Folder <code>sesiB/</code> dengan susunan yang sama seperti <code>sesiA/</code>. File target: <code>sesiB/targets/B-C01_targets.txt</code>, dst.</li>
+  <li>Tidak perlu TEST. Cukup pastikan capture dan trafik normal jalan sebelum jam normal pertama dimulai.</li>
+</ul>
+
+<h2>2. Urutan sesi</h2>
+<ol>
+  <li><b>1 jam trafik normal saja</b></li>
+  <li>Jalankan <b>20 run</b> sesuai tabel, berurutan</li>
+  <li><b>1 jam trafik normal saja</b></li>
+</ol>
+</div>
+<div>
+<h2>3. Kenapa Sesi B berbeda dari Sesi A</h2>
+<ul>
+  <li>Jenis serangan, nilai setelan, dan komposisinya sama dengan Sesi A, tapi <b>kombinasinya baru</b>. Ini menguji apakah model mengenali carpet secara umum, bukan menghafal run tertentu.</li>
+  <li><b>benign-sweep</b> dan satu <b>benign-wide</b> dijalankan di subnet 2.</li>
+  <li>Urutan run berbeda, dan sesinya diambil di hari lain.</li>
+</ul>
+
+<div class="box">
+  <b>Data Sesi B adalah data uji akhir.</b>
+  <ul style="margin-top:2px">
+    <li><b>Jangan dibuka, dilihat-lihat, atau dianalisis</b> oleh siapa pun sebelum model final dikunci.</li>
+    <li>Setelah capture, kirim folder <code>sesiB/</code> utuh.</li>
+    <li>Sebelum model dikunci, yang boleh dilakukan hanya <b>cek kelengkapan otomatis</b>: semua run ada di log, waktu log cocok dengan CSV, tidak ada run yang hilang. Isi trafiknya tidak dilihat.</li>
+    <li>Kalau satu run gagal, catat run_id dan jamnya di CAPTURE_NOTES. Run itu dibuang, <b>tidak diulang</b>.</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<h2 class="pb">4. Daftar run (jalankan berurutan)</h2>
+<table>
+<tr><th>#</th><th>run_id</th><th>jenis</th><th>target (host)</th><th>sebaran</th><th>sumber</th><th>vektor</th><th>source port</th><th>laju</th><th>latar bersamaan</th><th>subnet</th></tr>
+<tr class="c"><td>1</td><td>B-C04</td><td>carpet</td><td>32</td><td>skewed</td><td>1</td><td>UDP port acak</td><td>acak</td><td>sedang</td><td>normal</td><td>1</td></tr>
+<tr class="f"><td>2</td><td>B-F04</td><td>focused</td><td>1</td><td>–</td><td>1</td><td>UDP 123</td><td>acak</td><td>cepat</td><td><b class="hl">wide</b></td><td>1</td></tr>
+<tr class="w"><td>3</td><td>B-W03</td><td>benign-sweep</td><td>seluruh /24</td><td>–</td><td>–</td><td>ping / cek port</td><td>–</td><td>pelan</td><td>–</td><td>2</td></tr>
+<tr class="c"><td>4</td><td>B-C01</td><td>carpet</td><td>6</td><td>rata</td><td>multi</td><td>UDP 53</td><td>acak</td><td>cepat</td><td>normal</td><td>1</td></tr>
+<tr class="c"><td>5</td><td>B-C06</td><td>carpet</td><td>16</td><td>rata</td><td>1</td><td>TCP SYN 80</td><td>tetap</td><td>cepat</td><td>normal</td><td>2</td></tr>
+<tr class="f"><td>6</td><td>B-F03</td><td>focused</td><td>2</td><td>–</td><td>multi</td><td>UDP port acak</td><td>acak</td><td>pelan</td><td>normal</td><td>1</td></tr>
+<tr class="c"><td>7</td><td>B-C09</td><td>carpet</td><td>6</td><td>skewed</td><td>1</td><td>UDP 123</td><td>tetap</td><td>sedang</td><td><b class="hl">flash</b></td><td>1</td></tr>
+<tr class="w"><td>8</td><td>B-W02</td><td>benign-flash</td><td>1 server</td><td>–</td><td>banyak klien</td><td>HTTP / download</td><td>–</td><td>wajar</td><td>–</td><td>1</td></tr>
+<tr class="f"><td>9</td><td>B-F02</td><td>focused</td><td>3</td><td>–</td><td>1</td><td>TCP SYN 80</td><td>tetap</td><td>cepat</td><td>normal</td><td>2</td></tr>
+<tr class="c"><td>10</td><td>B-C07</td><td>carpet</td><td>64</td><td>rata</td><td>1</td><td>UDP 53</td><td>tetap</td><td>sedang</td><td>normal</td><td>1</td></tr>
+<tr class="c"><td>11</td><td>B-C03</td><td>carpet</td><td>4</td><td>rata</td><td>multi</td><td>TCP SYN 80</td><td>tetap</td><td>sedang</td><td>normal</td><td>2</td></tr>
+<tr class="f"><td>12</td><td>B-F06</td><td>focused</td><td>2</td><td>–</td><td>1</td><td>UDP 53</td><td>tetap</td><td>cepat</td><td>normal</td><td>1</td></tr>
+<tr class="w"><td>13</td><td>B-W01</td><td>benign-wide</td><td>20–60</td><td>–</td><td>–</td><td>campur</td><td>–</td><td>wajar</td><td>–</td><td>2</td></tr>
+<tr class="c"><td>14</td><td>B-C08</td><td>carpet</td><td>64</td><td>skewed</td><td>multi</td><td>UDP 123</td><td>acak</td><td>pelan</td><td>normal</td><td>1</td></tr>
+<tr class="f"><td>15</td><td>B-F01</td><td>focused</td><td>1</td><td>–</td><td>multi</td><td>UDP 53</td><td>acak</td><td>sedang</td><td><b class="hl">wide</b></td><td>1</td></tr>
+<tr class="c"><td>16</td><td>B-C05</td><td>carpet</td><td>8</td><td>skewed</td><td>multi</td><td>UDP port acak</td><td>acak</td><td>cepat</td><td><b class="hl">flash</b></td><td>1</td></tr>
+<tr class="c"><td>17</td><td>B-C10</td><td>carpet</td><td>12</td><td>rata</td><td>multi</td><td>UDP 53</td><td>tetap</td><td>pelan</td><td>normal</td><td>2</td></tr>
+<tr class="w"><td>18</td><td>B-W04</td><td>benign-wide</td><td>20–60</td><td>–</td><td>–</td><td>campur</td><td>–</td><td>wajar</td><td>–</td><td>1</td></tr>
+<tr class="f"><td>19</td><td>B-F05</td><td>focused</td><td>3</td><td>–</td><td>multi</td><td>UDP 123</td><td>tetap</td><td>sedang</td><td>normal</td><td>2</td></tr>
+<tr class="c"><td>20</td><td>B-C02</td><td>carpet</td><td>12</td><td>skewed</td><td>1</td><td>UDP 123</td><td>tetap</td><td>pelan</td><td>normal</td><td>1</td></tr>
+</table>
+<div class="note">
+  <p>Komposisi sama dengan Sesi A: 10 carpet, 6 focused, 4 benign sulit. Latar <b>wide</b> / <b>flash</b> = serangan dijalankan bersamaan dengan benign-wide / benign-flash di subnet yang sama.</p>
+</div>
+
+</body>
+</html>

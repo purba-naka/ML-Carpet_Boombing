@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Skema Capture Sesi A v2</title>
+<style>
+  @page { size: A4 landscape; margin: 11mm 12mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; color: #222; line-height: 1.33; }
+  h1 { font-size: 17pt; margin: 0 0 2px; }
+  .sub { color: #666; margin-bottom: 8px; }
+  h2 { font-size: 12pt; margin: 10px 0 4px; border-bottom: 1.5px solid #333; padding-bottom: 2px; }
+  ul, ol { margin: 3px 0 3px 18px; padding: 0; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; }
+  th, td { border: 1px solid #999; padding: 3px 6px; text-align: left; }
+  th { background: #e8e8e8; }
+  .small, .small table { font-size: 9pt; } .small td, .small th { padding: 1px 5px; } .small h2 { margin-top: 7px; } .small p { margin: 3px 0; } .small li { margin: 0; }
+  tr.c td:nth-child(3) { color: #b00000; font-weight: 600; }
+  tr.f td:nth-child(3) { color: #0047a0; font-weight: 600; }
+  tr.w td:nth-child(3) { color: #2b7a2b; font-weight: 600; }
+  tr.w { background: #f3faf3; }
+  b.hl { background: #fff2b3; padding: 0 2px; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f2f2f2; padding: 0 3px; }
+  .box { border: 1.5px solid #c00; background: #fff5f5; padding: 5px 10px; margin-top: 7px; }
+  .new { border: 1.5px solid #c80; background: #fffaf0; padding: 5px 10px; margin-top: 7px; }
+  .two { display: flex; gap: 18px; }
+  .two > div { flex: 1; }
+  .pb { page-break-before: always; }
+  .note { font-size: 9pt; margin-top: 5px; }
+  .note p { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<h1>Skema Capture PNETLab: Sesi A, versi 2 (20 run)</h1>
+<div class="sub">Deteksi DDoS carpet bombing. Data latih. Estimasi ≈ 8 jam: tes ±30 menit + 1 jam normal + 20 × 16 menit + 1 jam normal.</div>
+
+<div class="two">
+<div>
+<h2>0. Persiapan testbed</h2>
+<ul>
+  <li><b>Subnet 1</b> <code>198.51.100.0/24</code>: minimal <b>64 host aktif</b> (dipakai A-C07 dan A-C08).</li>
+  <li><b>Subnet 2</b> <code>203.0.113.0/24</code>: minimal <b>60 host</b>.</li>
+  <li><b>Klien trafik normal</b> mengakses host di <b>kedua subnet</b> (lihat bagian 4).</li>
+  <li>Target serangan hanya host yang aktif. File target berisi host yang benar-benar diserang.</li>
+  <li><b>Sinkronkan jam semua node</b> dari satu sumber sebelum mulai.</li>
+</ul>
+
+<h2>1. Setelan umum</h2>
+<ul>
+  <li>Laju: <b>cepat = 2000</b>, <b>sedang = 500</b>, <b>pelan = 50</b> pps.</li>
+  <li>Tiap run <b>12 menit</b>, mulai tepat di detik <b>:00</b>. <b>Jeda 4 menit</b> antar run.</li>
+  <li>Semua run dijalankan <b>runner otomatis</b> sesuai tabel. Runner menulis log saat run mulai dan selesai.</li>
+  <li><b>Trafik normal jalan terus di kedua subnet</b> dari awal sampai akhir, termasuk selama serangan.</li>
+  <li><b>Tidak ada kiriman dari penyerang di luar skrip</b>, termasuk coba-coba. Setiap kiriman = satu baris log.</li>
+  <li>Kalau satu run gagal, biarkan, catat, dan <b>jangan diulang</b> di tengah jadwal.</li>
+</ul>
+</div>
+<div>
+<h2>2. Urutan sesi</h2>
+<ol start="0">
+  <li><b>TEST1–TEST4</b>, 3 menit masing-masing, jeda 2 menit, dengan trafik normal sudah jalan di kedua subnet:
+    <table class="small" style="margin:3px 0">
+      <tr><th>run_id</th><th>meniru</th><th>isi</th></tr>
+      <tr><td>TEST1</td><td>A-C02</td><td>carpet sempit, subnet 1, 6 host, skewed, multi, UDP 123, sport acak, sedang</td></tr>
+      <tr><td>TEST2</td><td>A-C03</td><td>carpet TCP SYN, subnet 2, 8 host, skewed, sumber 1, sport tetap, pelan</td></tr>
+      <tr><td>TEST3</td><td>A-F03</td><td>focused, subnet 2, 1 host, multi, TCP SYN 80, sport tetap, cepat</td></tr>
+      <tr><td>TEST4</td><td>A-W01</td><td>benign-wide, subnet 1, 20–60 host, campur</td></tr>
+    </table>
+    Kirim <b>log + CSV + pcap + file target + CAPTURE_NOTES</b>, lalu tunggu konfirmasi sebelum lanjut.</li>
+  <li><b>1 jam trafik normal saja</b></li>
+  <li>Jalankan <b>20 run</b> sesuai tabel, berurutan</li>
+  <li><b>1 jam trafik normal saja</b></li>
+</ol>
+<div class="new">
+  <b>Perubahan dari versi 1</b>
+  <ul style="margin-top:2px">
+    <li>Bagian 0 baru: jumlah host per subnet.</li>
+    <li><b>Trafik normal di kedua subnet</b>, dan <b>A-W04 pindah ke subnet 2</b>.</li>
+    <li><b>multi</b> = kumpulan 100 IP palsu tetap, dipakai berulang.</li>
+    <li>TEST1–4 diganti. Bagian 6 ditambah CAPTURE_NOTES dan susunan folder.</li>
+  </ul>
+</div>
+<div class="box">
+  <b>Sesi B</b> dijalankan di <b>hari lain</b> dengan skema terpisah.
+  Data sesi B <b>jangan dibuka atau dilihat-lihat</b>. Itu data uji akhir.
+</div>
+</div>
+</div>
+
+<h2 class="pb">3. Daftar run (jalankan berurutan)</h2>
+<table>
+<tr><th>#</th><th>run_id</th><th>jenis</th><th>target (host)</th><th>sebaran</th><th>sumber</th><th>vektor</th><th>source port</th><th>laju</th><th>latar bersamaan</th><th>subnet</th></tr>
+<tr class="c"><td>1</td><td>A-C05</td><td>carpet</td><td>16</td><td>skewed</td><td>1</td><td>UDP 53</td><td>acak</td><td>sedang</td><td>normal</td><td>1</td></tr>
+<tr class="f"><td>2</td><td>A-F02</td><td>focused</td><td>2</td><td>–</td><td>multi</td><td>UDP 123</td><td>acak</td><td>sedang</td><td>normal</td><td>1</td></tr>
+<tr class="c"><td>3</td><td>A-C01</td><td>carpet</td><td>4</td><td>rata</td><td>1</td><td>UDP 53</td><td>tetap</td><td>cepat</td><td>normal</td><td>1</td></tr>
+<tr class="w"><td>4</td><td>A-W01</td><td>benign-wide</td><td>20–60</td><td>–</td><td>–</td><td>campur</td><td>–</td><td>wajar</td><td>–</td><td>1</td></tr>
+<tr class="c"><td>5</td><td>A-C08</td><td>carpet</td><td>64</td><td>rata</td><td>1</td><td>UDP port acak</td><td>acak</td><td>cepat</td><td>normal</td><td>1</td></tr>
+<tr class="c"><td>6</td><td>A-C03</td><td>carpet</td><td>8</td><td>skewed</td><td>1</td><td>TCP SYN 80</td><td>tetap</td><td>pelan</td><td>normal</td><td>2</td></tr>
+<tr class="f"><td>7</td><td>A-F04</td><td>focused</td><td>3</td><td>–</td><td>1</td><td>UDP port acak</td><td>acak</td><td>sedang</td><td><b class="hl">wide</b></td><td>1</td></tr>
+<tr class="w"><td>8</td><td>A-W03</td><td>benign-sweep</td><td>seluruh /24</td><td>–</td><td>–</td><td>ping / cek port</td><td>–</td><td>pelan</td><td>–</td><td>1</td></tr>
+<tr class="c"><td>9</td><td>A-C07</td><td>carpet</td><td>64</td><td>skewed</td><td>multi</td><td>UDP 123</td><td>tetap</td><td>pelan</td><td>normal</td><td>1</td></tr>
+<tr class="f"><td>10</td><td>A-F01</td><td>focused</td><td>1</td><td>–</td><td>1</td><td>UDP 53</td><td>tetap</td><td>cepat</td><td><b class="hl">wide</b></td><td>1</td></tr>
+<tr class="c"><td>11</td><td>A-C02</td><td>carpet</td><td>6</td><td>skewed</td><td>multi</td><td>UDP 123</td><td>acak</td><td>sedang</td><td>normal</td><td>1</td></tr>
+<tr class="c"><td>12</td><td>A-C09</td><td>carpet</td><td>8</td><td>rata</td><td>1</td><td>UDP 123</td><td>tetap</td><td>sedang</td><td><b class="hl">flash</b></td><td>1</td></tr>
+<tr class="w"><td>13</td><td>A-W02</td><td>benign-flash</td><td>1 server</td><td>–</td><td>banyak klien</td><td>HTTP / download</td><td>–</td><td>wajar</td><td>–</td><td>1</td></tr>
+<tr class="f"><td>14</td><td>A-F05</td><td>focused</td><td>2</td><td>–</td><td>1</td><td>UDP 53</td><td>tetap</td><td>pelan</td><td>normal</td><td>1</td></tr>
+<tr class="c"><td>15</td><td>A-C04</td><td>carpet</td><td>12</td><td>rata</td><td>multi</td><td>UDP port acak</td><td>acak</td><td>cepat</td><td><b class="hl">flash</b></td><td>1</td></tr>
+<tr class="f"><td>16</td><td>A-F03</td><td>focused</td><td>1</td><td>–</td><td>multi</td><td>TCP SYN 80</td><td>tetap</td><td>cepat</td><td>normal</td><td>2</td></tr>
+<tr class="c"><td>17</td><td>A-C10</td><td>carpet</td><td>16</td><td>rata</td><td>multi</td><td>UDP 53</td><td>tetap</td><td>pelan</td><td>normal</td><td>2</td></tr>
+<tr class="w"><td>18</td><td>A-W04</td><td>benign-wide</td><td>20–60</td><td>–</td><td>–</td><td>campur</td><td>–</td><td>wajar</td><td>–</td><td><b class="hl">2</b></td></tr>
+<tr class="c"><td>19</td><td>A-C06</td><td>carpet</td><td>32</td><td>rata</td><td>multi</td><td>TCP SYN 80</td><td>tetap</td><td>sedang</td><td>normal</td><td>2</td></tr>
+<tr class="f"><td>20</td><td>A-F06</td><td>focused</td><td>1</td><td>–</td><td>multi</td><td>UDP 123</td><td>tetap</td><td>cepat</td><td>normal</td><td>1</td></tr>
+</table>
+<div class="note">
+  <p>Komposisi: 10 carpet, 6 focused, 4 benign sulit. Latar <b>wide</b> / <b>flash</b> = serangan dijalankan bersamaan dengan benign-wide / benign-flash di subnet yang sama.</p>
+</div>
+
+<div class="small pb"><h2>4. Arti kolom dan trafik normal</h2>
+<div class="two">
+<div>
+<ul>
+  <li><b>carpet</b>: serangan disebar ke 4 host atau lebih dalam satu /24.</li>
+  <li><b>focused</b>: serangan ke 1–3 host saja.</li>
+  <li><b>skewed</b>: 20% host menerima separuh paket, sisanya dibagi rata. <b>rata</b>: semua host sama.</li>
+  <li><b>sumber 1</b>: satu IP penyerang. <b>multi</b>: kumpulan <b>100 IP palsu tetap</b> (dari <code>100.64.0.0/10</code>) yang dipakai berulang.</li>
+  <li><b>UDP port acak</b>: port tujuan acak tiap paket (di log, <code>dst_port</code> = 0).</li>
+  <li><b>source port tetap / acak</b>: port sumber sama terus, atau acak tiap paket.</li>
+  <li><b>latar wide / flash</b>: serangan dijalankan <b>bersamaan</b> dengan benign-wide / benign-flash.</li>
+</ul>
+</div>
+<div>
+<ul>
+  <li><b>Trafik normal latar (jalan terus)</b>: beberapa klien mengakses <b>banyak host</b> di <b>kedua subnet</b> dengan DNS, HTTP/HTTPS, SSH, NTP, ping, dan transfer berkas. Jangan hanya satu pasangan host.</li>
+  <li><b>benign-wide</b>: klien normal mengakses 20–60 host di satu subnet dengan laju wajar, lebih ramai dari latar.</li>
+  <li><b>benign-flash</b>: banyak klien membanjiri satu server sah, misalnya download besar.</li>
+  <li><b>benign-sweep</b>: ping atau cek port pelan ke seluruh /24, seperti monitoring admin.</li>
+  <li>Trafik normal harus <b>banyak UDP</b> (DNS, NTP), jangan cuma TCP.</li>
+</ul>
+</div>
+</div>
+
+<h2>5. Log otomatis: <code>attack_log.csv</code></h2>
+<p>Ditulis oleh runner, <b>satu baris untuk setiap kiriman</b>: run tabel, run benign, TEST, dan kiriman tambahan. Urutan kolom:</p>
+<p><code>run_id, scenario, subnet, dst, start_ts, end_ts, rate, rate_unit, payload, n_src, attacker_ip, proto, dst_port, spread, sport_mode, background, capture</code></p>
+<table>
+<tr><th>kolom</th><th>isi</th><th>contoh</th></tr>
+<tr><td>run_id</td><td>ID dari tabel. Untuk tes <code>TEST1</code>–<code>TEST4</code>, untuk kiriman tambahan <code>RETEST1</code>, <code>RETEST2</code>, dst.</td><td>A-C05</td></tr>
+<tr><td>scenario</td><td>carpet / focused / benign-wide / benign-flash / benign-sweep (run tes ditandai lewat run_id)</td><td>carpet</td></tr>
+<tr><td>subnet</td><td>subnet korban</td><td>198.51.100.0/24</td></tr>
+<tr><td>dst</td><td>jumlah host yang <b>benar-benar</b> diserang</td><td>16</td></tr>
+<tr><td>start_ts, end_ts</td><td><b>epoch detik UTC, waktu aktual</b> mulai dan selesai</td><td>1794000000</td></tr>
+<tr><td>rate, rate_unit</td><td>angka laju yang dipakai tool, beserta satuannya</td><td>500, pps</td></tr>
+<tr><td>payload</td><td>ukuran payload (byte), 0 untuk TCP SYN</td><td>64</td></tr>
+<tr><td>n_src</td><td>1 atau multi</td><td>multi</td></tr>
+<tr><td>attacker_ip</td><td>IP mesin penyerang, <code>-</code> untuk benign</td><td>192.168.1.65</td></tr>
+<tr><td>proto, dst_port</td><td>udp/tcp; port tujuan (0 = acak)</td><td>udp, 123</td></tr>
+<tr><td>spread</td><td>uniform / skewed (<code>-</code> untuk focused dan benign)</td><td>skewed</td></tr>
+<tr><td>sport_mode</td><td>fixed / random</td><td>random</td></tr>
+<tr><td>background</td><td>normal / wide / flash</td><td>normal</td></tr>
+<tr><td>capture</td><td>A atau B</td><td>A</td></tr>
+</table>
+
+<h2>6. Wajib disimpan dan dicatat</h2>
+<ul>
+  <li>Susunan folder: <code>sesiA/attack_log.csv</code>, <code>sesiA/targets/A-C05_targets.txt</code> (satu file per run), <code>sesiA/pcaps/</code> (potongan 5 menit, jangan dihapus), <code>sesiA/csv/sesiA_all.csv</code> (satu CSV gabungan, header sama dengan CSV sesi lama).</li>
+  <li><code>sesiA/CAPTURE_NOTES.md</code>: versi dan flow timeout CICFlowMeter (120 s, sama untuk sesi A dan B), alat serangan dan versinya, IP penyerang, daftar IP klien normal, jumlah host aktif per subnet, zona waktu, topologi, dan run yang gagal beserta jamnya.</li>
+</ul>
+
+</div></body>
+</html>

@@ -66,7 +66,7 @@ Nilai: `todo`, `doing`, `done`, `blocked`.
 |---|---|---|---|
 | PL-8 Dukungan banyak tangkapan | DS-1 | done | `config.CAPTURES`, `CARPET_CAPTURES`. S1 saja: 9.767.850 masuk, 9.758.984 bersih, sama. S1+TA: 10.093.522 masuk, 71 duplikat TA dibuang (D10, file pcap tumpang tindih), 10.084.472 bersih |
 | PL-9 Pelabelan untuk vektor dan skenario baru | PL-8, P7 | done | S1: 921 jendela identik baris demi baris. S1+TA: 996 jendela, TA 58 benign + 17 exclude_test. Celah: kiriman tak tercatat bersedikit flow lolos aturan flow (TA 08:57), menunggu keputusan |
-| PL-10 Split v2 | PL-9, P8 | todo | |
+| PL-10 Split v2 | PL-9, P8 | done | `HOLDOUT_CAPTURES = ("B",)`, 5 fold tetap, aturan sebaran subclass (D26). S1 saja: 831 jendela, semua trainval, tiap fold berisi tiga subclass. TA ditolak `trainval` |
 | PL-11 Jalankan ulang fase 1 sampai 9 | PL-2..PL-7, PL-10 | todo | |
 | PL-12 Evaluasi final v2 (satu kali) | PL-11, P5 | todo | |
 
@@ -262,7 +262,7 @@ Aturan:
 2. Hasil masuk folder eksperimen baru berakhiran `_v2` (`phase7_baselines_v2`, dan seterusnya). Hasil lama tidak ditimpa.
 3. Tulis ulang `reports/eda_findings.md`, `phase7_findings.md`, `phase8_findings.md`, `phase9_findings.md` dari angka baru. Versi lama disalin dulu ke `reports/v1/`.
 4. Tambah potongan laporan di robustness, semuanya dari prediksi out-of-fold:
-   - recall carpet per `dst` (4, 6, 8, 12, 16, 32, 64, 128), per `spread`, per vektor, per `sport_mode`, per `background`, per tangkapan;
+   - recall carpet per `dst` (4, 6, 8, 12, 16, 32, 64), per `spread`, per vektor, per `sport_mode`, per `background`, per tangkapan;
    - FPR per subclass negatif (benign, benign_hard per jenis, focused) dan dekat/jauh dari serangan.
 5. Uji label diacak harus tetap jatuh ke ROC-AUC sekitar 0,5.
 6. Jika P5 disetujui: dari prediksi out-of-fold, cari ambang terkecil yang memberi FPR paling banyak 1 persen untuk tiap model. Simpan di `reports/experiments/phase9_robustness_v2/operating_point.json`.

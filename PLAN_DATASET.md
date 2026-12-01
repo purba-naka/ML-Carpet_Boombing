@@ -76,7 +76,7 @@ Nilai: `todo`, `doing`, `done`, `blocked`. Perbarui setelah tiap tugas.
 | Faktor | Kolom log | Nilai |
 |---|---|---|
 | Jenis | `scenario` | `carpet-low`, `carpet-mid`, `carpet-stealth`, `focused` |
-| Jumlah host tujuan | `dst` | carpet: 4, 6, 8, 12, 16, 32, 64, 128. focused: 1, 2, 3 |
+| Jumlah host tujuan | `dst` | carpet: 4, 6, 8, 12, 16, 32, 64. focused: 1, 2, 3 |
 | Sebaran antar tujuan | `spread` | `uniform` (rata), `skewed` (20 persen host menerima separuh paket) |
 | Jumlah sumber | `n_src` | `1`, `multi` (IP sumber acak) |
 | Vektor | `proto`, `dst_port` | UDP 53, UDP 123, UDP port acak (`dst_port` = 0), TCP SYN 80 |
@@ -271,7 +271,7 @@ Dari tes empat run `dataset2/` (tangkapan TA) dan retest TCP SYN `dataset_retest
 | Sumber palsu acak per paket (`--rand-source`) | Tiap paket jadi flow 1 paket, CICFlowMeter membuangnya. TEST4 TCP SYN tersisa 1 flow | Multi sumber memakai kumpulan 100 IP tetap (`100.64.0.0/10`). Sudah terbukti di retest: 2.016 SYN, 224 flow, semua masuk CSV |
 | Kiriman penyerang di luar skrip (TA 08:57 sampai 08:58) | 28 flow berisi 45.000 paket, hampir terlabel benign | Semua kiriman lewat runner dan tercatat di log, termasuk uji coba |
 | File pcap tumpang tindih saat capture di-restart (15:51:32 dan 15:52:35 WIB) | 71 flow benign tercatat dua kali | Jangan ada dua file pcap yang menutupi menit yang sama. Pipeline membuang duplikat (D10), tapi penyebabnya harus dihindari |
-| Host `.21` dan `.22` di subnet 1 tidak ada | TEST1 hanya mengenai 14 dari 16 target, TEST2 30 dari 32 | Target hanya host aktif. Subnet 1 butuh minimal 128 host aktif untuk A-C08 dan B-C08 |
+| Host `.21` dan `.22` di subnet 1 tidak ada | TEST1 hanya mengenai 14 dari 16 target, TEST2 30 dari 32 | Target hanya host aktif. Subnet 1 butuh minimal 64 host aktif (A-C07, A-C08, B-C07, B-C08 menyerang 64 host). Level 128 dihapus karena testbed hanya punya 64 host di subnet 1 |
 | Jeda antar run 61 detik, mulai di detik :49 sampai :53 | Flow run sebelumnya masih jalan saat run berikutnya mulai | Runner: mulai tepat detik :00, jeda 4 menit |
 | Retest tidak tercatat di `attack_log.csv` | Run tanpa log tidak bisa dilabeli | Setiap kiriman satu baris log (`RETEST1`, dst.) |
 

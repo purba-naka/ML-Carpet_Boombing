@@ -1,17 +1,19 @@
 .venv/
 __pycache__/
 .pytest_cache/
-data/
-models/*
-!models/final_*.joblib
-dataset/
-flows_csv-*/
-pcap_dataset-*/
 *.parquet
 nul
+
+# raw captures and generated data (rebuilt by the scripts)
+data/
+dataset/
+
+# models: only the locked declaration and the final models are kept
+models/*
+!models/pl12_declaration.json
+!models/final_pl12_*.joblib
+!models/stage_a/
 
 # not for the public repo: proposal PDF and scratch files
 Final Report Pre Thesis*.pdf
 _tmp_*
-dataset2/
-dataset_retest/
