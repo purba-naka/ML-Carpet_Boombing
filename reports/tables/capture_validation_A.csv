@@ -1,0 +1,174 @@
+check,scope,value,expected,result
+1 header,csv 1,84 columns,"84 columns, same as S1",pass
+1 rows,csv 1,2566272,2566272,pass
+2 timestamps,all,0,0,pass
+3 log,all,22 runs,"unique ids, no overlap, known values",pass
+3 start :00,A-C05,second 34,second 0,warn
+4 timing,A-C05,"first +0 s, last +0 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-C05,"358092 flows, 358092 fwd packets",-,pass
+4 coverage,A-C05,11 of 11 minutes with attack,every minute,pass
+5 targets,A-C05,16,16,pass
+5 target file,A-C05,"16 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C05,358092 of 358092 flows are udp,all,pass
+5 dst port,A-C05,358092 of 358092 flows on port 53,all,pass
+4 timing,A-F02,"first +0 s, last +0 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-F02,"359459 flows, 359459 fwd packets",-,pass
+4 coverage,A-F02,12 of 12 minutes with attack,every minute,pass
+5 targets,A-F02,2,2,pass
+5 target file,A-F02,"2 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-F02,359459 of 359459 flows are udp,all,pass
+5 dst port,A-F02,359459 of 359459 flows on port 123,all,pass
+4 timing,A-C01,"first +0 s, last -52 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-C01,"58 flows, 1108840 fwd packets",-,pass
+4 coverage,A-C01,12 of 12 minutes with attack,every minute,pass
+5 targets,A-C01,4,4,pass
+5 target file,A-C01,"4 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C01,58 of 58 flows are udp,all,pass
+5 dst port,A-C01,58 of 58 flows on port 53,all,pass
+5 flipped flows,A-C01,32 flows with the ports swapped,info: CICFlowMeter splits the echoed conversation,pass
+4 timing,A-C08,"first +0 s, last +0 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-C08,"238949 flows, 238949 fwd packets",-,pass
+4 coverage,A-C08,"3 of 12 minutes with attack (empty: +1 min, +2 min, +3 min, +4 min, +5 min, +6 min, +7 min, +8 min, +9 min)",every minute,fail
+5 targets,A-C08,64,64,pass
+5 target file,A-C08,"64 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C08,238949 of 238949 flows are udp,all,pass
+4 timing,A-C03,"first +0 s, last -44 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-C03,"64 flows, 576 fwd packets",-,pass
+4 coverage,A-C03,12 of 12 minutes with attack,every minute,pass
+5 targets,A-C03,8,8,pass
+5 target file,A-C03,"8 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C03,64 of 64 flows are tcp,all,pass
+5 dst port,A-C03,64 of 64 flows on port 80,all,pass
+4 timing,A-F04,"first +0 s, last +0 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-F04,"354113 flows, 354113 fwd packets",-,pass
+4 coverage,A-F04,12 of 12 minutes with attack,every minute,pass
+5 targets,A-F04,3,3,pass
+5 target file,A-F04,"3 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-F04,354113 of 354113 flows are udp,all,pass
+4 timing,A-C07,"first +0 s, last -50 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-C07,"155 flows, 18056 fwd packets",-,pass
+4 coverage,A-C07,12 of 12 minutes with attack,every minute,pass
+5 targets,A-C07,64,64,pass
+5 target file,A-C07,"64 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C07,155 of 155 flows are udp,all,pass
+5 dst port,A-C07,155 of 155 flows on port 123,all,pass
+4 timing,A-F01,"first +0 s, last -111 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-F01,"12 flows, 556884 fwd packets",-,pass
+4 coverage,A-F01,12 of 12 minutes with attack,every minute,pass
+5 targets,A-F01,1,1,pass
+5 target file,A-F01,"1 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-F01,12 of 12 flows are udp,all,pass
+5 dst port,A-F01,12 of 12 flows on port 53,all,pass
+5 flipped flows,A-F01,8 flows with the ports swapped,info: CICFlowMeter splits the echoed conversation,pass
+4 timing,A-C02,"first +0 s, last +0 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-C02,"359632 flows, 359632 fwd packets",-,pass
+4 coverage,A-C02,12 of 12 minutes with attack,every minute,pass
+5 targets,A-C02,6,6,pass
+5 target file,A-C02,"6 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C02,359632 of 359632 flows are udp,all,pass
+5 dst port,A-C02,359632 of 359632 flows on port 123,all,pass
+4 timing,A-C09,"first +0 s, last -49 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-C09,"128 flows, 363424 fwd packets",-,pass
+4 coverage,A-C09,12 of 12 minutes with attack,every minute,pass
+5 targets,A-C09,8,8,pass
+5 target file,A-C09,"8 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C09,128 of 128 flows are udp,all,pass
+5 dst port,A-C09,128 of 128 flows on port 123,all,pass
+5 flipped flows,A-C09,64 flows with the ports swapped,info: CICFlowMeter splits the echoed conversation,pass
+4 timing,A-F05,"first +0 s, last -109 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-F05,"16 flows, 35902 fwd packets",-,pass
+4 coverage,A-F05,12 of 12 minutes with attack,every minute,pass
+5 targets,A-F05,2,2,pass
+5 target file,A-F05,"2 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-F05,16 of 16 flows are udp,all,pass
+5 dst port,A-F05,16 of 16 flows on port 53,all,pass
+4 timing,A-C04,"first +552 s, last +0 s after end","first within 5 s, last <= 120 s",fail
+4 volume,A-C04,"334271 flows, 334271 fwd packets",-,pass
+4 coverage,A-C04,"3 of 12 minutes with attack (empty: +0 min, +1 min, +2 min, +3 min, +4 min, +5 min, +6 min, +7 min, +8 min)",every minute,fail
+5 targets,A-C04,12,12,pass
+5 target file,A-C04,"12 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C04,334271 of 334271 flows are udp,all,pass
+4 timing,A-F03,"first +0 s, last -37 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-F03,"800 flows, 7200 fwd packets",-,pass
+4 coverage,A-F03,12 of 12 minutes with attack,every minute,pass
+5 targets,A-F03,1,1,pass
+5 target file,A-F03,"1 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-F03,800 of 800 flows are tcp,all,pass
+5 dst port,A-F03,800 of 800 flows on port 80,all,pass
+4 timing,A-C10,no attacker flow,first within 5 s of start,fail
+5 targets,A-C10,0,16,fail
+4 timing,A-C06,"first +0 s, last -48 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-C06,"672 flows, 6720 fwd packets",-,pass
+4 coverage,A-C06,12 of 12 minutes with attack,every minute,pass
+5 targets,A-C06,32,32,pass
+5 target file,A-C06,"32 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C06,672 of 672 flows are tcp,all,pass
+5 dst port,A-C06,672 of 672 flows on port 80,all,pass
+4 timing,A-F06,"first +0 s, last -111 s after end","first within 5 s, last <= 120 s",pass
+4 volume,A-F06,"794 flows, 1420050 fwd packets",-,pass
+4 coverage,A-F06,12 of 12 minutes with attack,every minute,pass
+5 targets,A-F06,1,1,pass
+5 target file,A-F06,"1 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-F06,794 of 794 flows are udp,all,pass
+5 dst port,A-F06,794 of 794 flows on port 123,all,pass
+4 timing,A-C11,"first +549 s, last +0 s after end","first within 5 s, last <= 120 s",fail
+4 volume,A-C11,"339684 flows, 339684 fwd packets",-,pass
+4 coverage,A-C11,"3 of 12 minutes with attack (empty: +0 min, +1 min, +2 min, +3 min, +4 min, +5 min, +6 min, +7 min, +8 min)",every minute,fail
+5 targets,A-C11,12,12,pass
+5 target file,A-C11,"12 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,A-C11,339684 of 339684 flows are udp,all,pass
+5 dst port,A-C11,339684 of 339684 flows on port 53,all,pass
+4 timing,A-C12,no attacker flow,first within 5 s of start,fail
+5 targets,A-C12,0,6,fail
+6 unlogged,outside attack runs,0 windows,0 windows over the D28 rule,pass
+7 full windows,A-C05,11,>= 10,pass
+7 full windows,A-F02,12,>= 10,pass
+7 full windows,A-C01,12,>= 10,pass
+7 full windows,A-W01,12,>= 10,pass
+7 full windows,A-C08,12,>= 10,pass
+7 full windows,A-C03,12,>= 10,pass
+7 full windows,A-F04,12,>= 10,pass
+7 full windows,A-W03,12,>= 10,pass
+7 full windows,A-C07,12,>= 10,pass
+7 full windows,A-F01,12,>= 10,pass
+7 full windows,A-C02,12,>= 10,pass
+7 full windows,A-C09,12,>= 10,pass
+7 full windows,A-W02,12,>= 10,pass
+7 full windows,A-F05,12,>= 10,pass
+7 full windows,A-C04,12,>= 10,pass
+7 full windows,A-F03,12,>= 10,pass
+7 full windows,A-C10,12,>= 10,pass
+7 full windows,A-W04,12,>= 10,pass
+7 full windows,A-C06,12,>= 10,pass
+7 full windows,A-F06,12,>= 10,pass
+7 full windows,A-C11,12,>= 10,pass
+7 full windows,A-C12,12,>= 10,pass
+8 capture gaps,all,54 empty minutes,0,warn
+8 capture gap,range,2026-11-30 11:07:00 to 2026-11-30 11:48:00,-,warn
+8 capture gap,range,2026-11-30 11:50:00 to 2026-11-30 11:50:00,-,warn
+8 capture gap,range,2026-11-30 13:03:00 to 2026-11-30 13:03:00,-,warn
+8 capture gap,range,2026-11-30 13:07:00 to 2026-11-30 13:08:00,-,warn
+8 capture gap,range,2026-11-30 15:43:00 to 2026-11-30 15:43:00,-,warn
+8 capture gap,range,2026-11-30 15:48:00 to 2026-11-30 15:48:00,-,warn
+8 capture gap,range,2026-11-30 17:49:00 to 2026-11-30 17:49:00,-,warn
+8 capture gap,range,2026-11-30 17:54:00 to 2026-11-30 17:54:00,-,warn
+8 capture gap,range,2026-11-30 18:06:00 to 2026-11-30 18:07:00,-,warn
+8 capture gap,range,2026-11-30 18:09:00 to 2026-11-30 18:09:00,-,warn
+8 capture gap,range,2026-11-30 18:11:00 to 2026-11-30 18:11:00,-,warn
+10 background,198.51.100.0/24,"17 quiet minutes, 1 stretches of >= 3 min",no stretch,warn
+10 quiet,198.51.100.0/24,2026-11-30 18:05:00 to 2026-11-30 18:14:00,-,warn
+10 background,203.0.113.0/24,"28 quiet minutes, 1 stretches of >= 3 min",no stretch,warn
+10 quiet,203.0.113.0/24,2026-11-30 18:04:00 to 2026-11-30 18:14:00,-,warn
+10 benign bracket,before first run,108 min,>= 60 min,pass
+10 benign bracket,after last run,-1 min,>= 60 min,warn
+9 design,carpet runs >= 10,True,True,pass
+9 design,focused runs >= 6,True,True,pass
+9 design,hard benign runs >= 4,True,True,pass
+9 design,"carpet dst 4,6,8,12,16,32 each present",True,True,pass
+9 design,carpet with dst < 16 >= 4,True,True,pass
+9 design,skewed carpet >= 4,True,True,pass
+9 design,each vector >= 2 in carpet,True,True,pass
+9 design,each vector >= 1 in focused,True,True,pass
+9 design,n_src 1 and multi each >= 40% of attacks,True,True,pass
+9 design,attacks with wide or flash background >= 3,True,True,pass
+9 design,subnet 2 share >= 20%,True,True,pass

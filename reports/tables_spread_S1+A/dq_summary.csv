@@ -1,0 +1,10 @@
+,value
+rows_raw,12334122
+rows_dropped_duplicate,0
+rows_in,12334122
+rows_dropped_outside_victim,9180
+rows_out,12324942
+rows_with_blanked_cell,5243
+duplicates_per_capture_session,{}
+protocols,"{17: 12216719, 6: 97063, 0: 20340}"
+rows_per_capture_session,"{'S1/1': 3833012, 'S1/2': 2444150, 'S1/3': 3490688, 'A/1': 2566272}"

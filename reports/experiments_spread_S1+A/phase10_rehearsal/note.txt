@@ -1,0 +1,1 @@
+PL-12 (D32): models/pl12_declaration.json. RF main, XGBoost comparison, agg_flow, weak in train, S1+A phase 8 params, seed 42, threshold 0.5 plus D27. REHEARSAL on a trainval fold, hold-out untouched.

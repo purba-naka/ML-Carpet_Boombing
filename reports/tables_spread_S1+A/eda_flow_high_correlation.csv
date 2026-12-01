@@ -1,0 +1,41 @@
+a,b,spearman
+Fwd Packet Length Mean,Fwd Segment Size Avg,1.0
+Bwd Packet Length Mean,Bwd Segment Size Avg,1.0
+Fwd Packet Length Min,Packet Length Min,0.9999338014669292
+Flow Duration,Fwd IAT Total,0.999724800083791
+Bwd Bytes/Bulk Avg,Bwd Packet/Bulk Avg,0.999724292122485
+Idle Mean,Idle Max,0.999386100372083
+Flow IAT Max,Fwd IAT Max,0.9992593151758211
+Idle Mean,Idle Min,0.9990825578952792
+Active Mean,Active Max,0.9981454531576509
+Idle Max,Idle Min,0.9970803697120911
+Flow Packets/s,Bwd Packets/s,0.9967134435918263
+Packet Length Mean,Average Packet Size,0.9962758618695207
+Flow Packets/s,Fwd Packets/s,0.9960285808734057
+Bwd Packet Length Std,Packet Length Variance,0.9957289681192841
+Fwd Packets/s,Bwd Packets/s,0.9949676325873246
+Active Mean,Active Min,0.994086744551864
+Fwd Packet Length Std,FIN Flag Count,0.9937947497453659
+Bwd Packet Length Min,Average Packet Size,0.9931445565495857
+ACK Flag Count,Bwd Init Win Bytes,0.9929721432317452
+Bwd Packet Length Min,Bwd Segment Size Avg,0.9919377734802273
+Bwd Packet Length Min,Bwd Packet Length Mean,0.9919377734802273
+FIN Flag Count,Bwd Init Win Bytes,0.9912572745368837
+Flow IAT Mean,Fwd IAT Mean,0.9904414708714144
+Active Max,Active Min,0.9899371941965922
+Fwd Packet Length Mean,Packet Length Mean,0.9889510486353809
+Packet Length Mean,Fwd Segment Size Avg,0.9889510486353809
+Bwd Packet Length Min,Packet Length Mean,0.9869791516090698
+Bwd Packet Length Mean,Average Packet Size,0.9857862927533872
+Average Packet Size,Bwd Segment Size Avg,0.9857862927533872
+Fwd Packet Length Std,Bwd Init Win Bytes,0.985457915711821
+Fwd Packet Length Std,ACK Flag Count,0.9853474100012691
+Fwd Packet Length Min,Fwd Segment Size Avg,0.9838692061225026
+Fwd Packet Length Min,Fwd Packet Length Mean,0.9838692061225026
+Fwd Packet Length Mean,Average Packet Size,0.9837858765044417
+Average Packet Size,Fwd Segment Size Avg,0.9837858765044417
+Fwd Packet Length Mean,Packet Length Min,0.9837651608987316
+Packet Length Min,Fwd Segment Size Avg,0.9837651608987316
+FIN Flag Count,ACK Flag Count,0.983536504185547
+Bwd Packet Length Mean,Packet Length Mean,0.9807426797474399
+Packet Length Mean,Bwd Segment Size Avg,0.9807426797474399

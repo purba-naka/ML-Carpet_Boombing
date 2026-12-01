@@ -1,0 +1,17 @@
+model,weak_in_train,cut,cut_value,n,recall
+rf,True,scenario,carpet,83,0.5662650602409639
+rf,True,scenario,carpet-low,68,0.9852941176470589
+rf,True,scenario,carpet-mid,65,1.0
+rf,True,scenario,carpet-stealth,53,1.0
+rf,True,n_src,1,137,0.8175182481751825
+rf,True,n_src,multi,132,0.9090909090909091
+rf,True,status,ok,268,0.8656716417910447
+rf,True,status,ok_weak,1,0.0
+xgb,True,scenario,carpet,83,0.5662650602409639
+xgb,True,scenario,carpet-low,68,0.9852941176470589
+xgb,True,scenario,carpet-mid,65,1.0
+xgb,True,scenario,carpet-stealth,53,1.0
+xgb,True,n_src,1,137,0.8175182481751825
+xgb,True,n_src,multi,132,0.9090909090909091
+xgb,True,status,ok,268,0.8656716417910447
+xgb,True,status,ok_weak,1,0.0

@@ -1,0 +1,13 @@
+capture,subclass,status,windows
+A,benign,exclude_boundary,64
+A,benign,exclude_failed,47
+A,benign,ok,502
+A,benign_hard,ok,82
+A,carpet,ok,83
+A,focused,ok,71
+S1,benign,exclude_boundary,60
+S1,benign,ok,533
+S1,carpet,ok,185
+S1,carpet,ok_weak,1
+S1,focused,ok,112
+S1,unlogged,exclude_unlogged,30

@@ -1,0 +1,32 @@
+check,scope,value,expected,result
+1 header,csv 1,84 columns,"84 columns, same as S1",pass
+1 rows,csv 1,90824,90824,pass
+2 timestamps,all,0,0,pass
+3 log,all,4 runs,"unique ids, no overlap, known values",pass
+3 gap,TEST1 -> TEST2,120 s,>= 180 s,fail
+3 gap,TEST2 -> TEST3,120 s,>= 180 s,fail
+3 gap,TEST3 -> TEST4,120 s,>= 180 s,fail
+4 timing,TEST1,"first +0 s, last +0 s after end","first within 5 s, last <= 120 s",pass
+4 volume,TEST1,"89906 flows, 89906 fwd packets",-,pass
+4 coverage,TEST1,2 of 2 minutes with attack,every minute,pass
+5 targets,TEST1,6,6,pass
+5 target file,TEST1,"6 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,TEST1,89906 of 89906 flows are udp,all,pass
+5 dst port,TEST1,89906 of 89906 flows on port 123,all,pass
+4 timing,TEST2,"first +0 s, last -59 s after end","first within 5 s, last <= 120 s",pass
+4 volume,TEST2,"16 flows, 144 fwd packets",-,pass
+4 coverage,TEST2,2 of 2 minutes with attack,every minute,pass
+5 targets,TEST2,8,8,pass
+5 target file,TEST2,"8 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,TEST2,16 of 16 flows are tcp,all,pass
+5 dst port,TEST2,16 of 16 flows on port 80,all,pass
+4 timing,TEST3,"first +0 s, last -59 s after end","first within 5 s, last <= 120 s",pass
+4 volume,TEST3,"200 flows, 1800 fwd packets",-,pass
+4 coverage,TEST3,2 of 2 minutes with attack,every minute,pass
+5 targets,TEST3,1,1,pass
+5 target file,TEST3,"1 listed, 0 hit outside the list",every hit host is listed,pass
+5 protocol,TEST3,200 of 200 flows are tcp,all,pass
+5 dst port,TEST3,200 of 200 flows on port 80,all,pass
+6 unlogged,outside attack runs,0 windows,0 windows over the D28 rule,pass
+8 capture gaps,all,0 empty minutes,0,pass
+9 design,all,0 non test runs,10 or more,skip

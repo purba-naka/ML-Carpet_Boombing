@@ -1,0 +1,4 @@
+subnet,w,run_id,group,subclass,status,near_attack,label,capture,unseen_condition,cond_dst,cond_vector,cond_subnet,cond_background,proba,pred,d27_pred
+198.51.100.0/24,1793633400,F2,F2,focused,ok,False,0,S1,False,3.0,udp53.0,198.51.100.0/24,normal,0.5124234942619497,1,1
+198.51.100.0/24,1796035920,-,B997797,benign,ok,False,0,A,False,,udpnan,198.51.100.0/24,,0.5342145210656764,1,1
+203.0.113.0/24,1796036040,-,B997797,benign,ok,False,0,A,False,,udpnan,203.0.113.0/24,,0.5371673175655564,1,1
