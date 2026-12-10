@@ -7,6 +7,7 @@ nul
 # raw captures and generated data (rebuilt by the scripts)
 data/
 dataset/
+synthetic/raw/
 
 # models: only the locked declaration and the final models are kept
 models/*
