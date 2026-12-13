@@ -1,0 +1,8 @@
+target,value,rule,met
+MAWI benign alarm rate,0.01020408163265306,<= 0.01,False
+alarms per /24 per hour,0.6122448979591837,<= 0.5,False
+"injected recall, >= 8 targets",0.9088507265521797,>= 0.9,True
+B recall,1.0,>= 0.95,True
+C recall,0.9565217391304348,>= 0.9,True
+B benign+focused FPR,0.0,<= 0.02,True
+C benign+focused FPR,0.0,<= 0.02,True

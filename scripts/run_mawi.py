@@ -8,6 +8,7 @@ Every MAWI window is benign by assumption; alarms are matched to MAWILab events,
 Output: reports/experiments_mawi/ (refuses a second run).
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -16,51 +17,17 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from carpet import config, features, windows
+from carpet import config, mawi, windows
 
-ROOT = config.ROOT
-CSV = ROOT / "dataset/mawi/csv"
-LAB = ROOT / "dataset/mawi/mawilab"
-OUT = config.REPORTS / "experiments_mawi"
-TRACES = ("202301151400", "202304011400", "202307011400")
-MIN_FLOWS = 20
-EDGE_TAIL_S = 120
+OUT = Path(os.environ.get("MAWI_OUT", config.REPORTS / "experiments_mawi"))
+DAYS = ("20230115", "20230401", "20230701")
+TRACES = tuple(mawi.trace_id(d) for d in DAYS)
+CSV = mawi.CSV
 DECL = json.loads((config.MODELS / "pl12_declaration.json").read_text())
 COLS = list(DECL["features"])
-SUMMARY = list(config.FLOW_SUMMARY_COLUMNS)
-NEEDED = ["Src IP", "Dst IP", "Dst Port", "Protocol", "Timestamp", *dict.fromkeys(
-    ["Flow Duration", "Total Fwd Packet", "Total Length of Fwd Packet", *SUMMARY])]
-
-
-def read_trace(trace: str) -> pd.DataFrame:
-    parts = []
-    for p in sorted((CSV / trace).glob("*.csv")):
-        for chunk in pd.read_csv(p, usecols=NEEDED, chunksize=1_000_000, low_memory=False):
-            chunk = chunk[chunk["Dst IP"].str.count(r"\.") == 3]          # IPv4 only
-            t = pd.to_datetime(chunk.pop("Timestamp"), format=config.TIMESTAMP_FORMAT, errors="coerce")
-            chunk = chunk[t.notna()].assign(ts=((t[t.notna()] - pd.Timestamp("1970-01-01")) // pd.Timedelta("1s")).astype("int64"))
-            num = [c for c in NEEDED if c not in ("Src IP", "Dst IP", "Timestamp")]
-            chunk[num] = chunk[num].apply(pd.to_numeric, errors="coerce")
-            blank = list(dict.fromkeys([*SUMMARY, "Flow Duration"]))
-            v = chunk[blank]
-            chunk[blank] = v.mask(np.isinf(v) | (v < 0))  # same rule as carpet.clean
-            for c in ("Total Fwd Packet", "Total Length of Fwd Packet"):
-                chunk[c] = chunk[c].fillna(0).clip(lower=0)
-            parts.append(chunk)
-    return pd.concat(parts, ignore_index=True)
-
-
-def window_table(flows: pd.DataFrame) -> pd.DataFrame:
-    agg = features.build_features(features.pair_counts(windows.assign(flows)))
-    flow = features.flow_summary(windows.assign(flows, split=()), SUMMARY)
-    t = agg.merge(flow, on=["subnet", "w"], how="left")
-    lo, hi = flows.ts.min(), flows.ts.max()
-    first_w = lo // config.WINDOW_SECONDS * config.WINDOW_SECONDS
-    t["status"] = "ok"
-    t.loc[t.n_flows < MIN_FLOWS, "status"] = "exclude_quiet"
-    t.loc[t.w == first_w, "status"] = "exclude_edge"
-    t.loc[t.w + config.WINDOW_SECONDS > hi - EDGE_TAIL_S, "status"] = "exclude_edge"
-    return t
+read_trace = lambda trace: mawi.read_trace(trace[:8])
+window_table = mawi.window_table
+mawilab_subnets = mawi.mawilab_subnets
 
 
 def top_port(flows: pd.DataFrame, keys: pd.DataFrame) -> pd.DataFrame:
@@ -72,19 +39,6 @@ def top_port(flows: pd.DataFrame, keys: pd.DataFrame) -> pd.DataFrame:
     f["pp"] = f.Protocol.astype("Int64").astype(str) + ":" + f["Dst Port"].astype("Int64").astype(str)
     g = f.groupby(["subnet", "w"]).pp.agg(lambda s: (s.value_counts().index[0], s.value_counts(normalize=True).iloc[0]))
     return g.apply(pd.Series).set_axis(["top_proto_port", "top_share"], axis=1).reset_index()
-
-
-def mawilab_subnets(day: str) -> dict[str, set[str]]:
-    """MAWILab v1.1 CSV: the header names 10 columns but rows carry 9 values, so the label is the last
-    non-empty cell of the row, and dstIP is the 4th cell."""
-    rows = [line.rstrip("\n").split(",") for line in open(LAB / f"{day}_anomalous_suspicious.csv")][1:]
-    out = {"anomalous": set(), "suspicious": set()}
-    for r in rows:
-        kind = [c.strip() for c in r if c.strip()][-1]
-        dst = r[3].strip()
-        if kind in out and dst.count(".") == 3:
-            out[kind].add(dst.rsplit(".", 1)[0] + ".0/24")
-    return out
 
 
 def main() -> None:

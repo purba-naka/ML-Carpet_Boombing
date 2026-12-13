@@ -1,0 +1,9 @@
+{
+  "rf_params": {
+    "max_depth": 6,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt",
+    "n_estimators": 200
+  },
+  "train_rows": 4776
+}
