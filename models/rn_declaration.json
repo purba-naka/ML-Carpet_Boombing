@@ -1,0 +1,70 @@
+{
+  "decision": "D39",
+  "locked": "2026-12-14, before any RN test day is read",
+  "feature_set": "realnet",
+  "features": [
+    "n_unique_dst",
+    "dst_entropy",
+    "dst_entropy_norm",
+    "concentration_ratio",
+    "total_pkts",
+    "total_bytes",
+    "mean_pkts_per_dst",
+    "max_pkts_per_dst",
+    "n_unique_src",
+    "n_src_dst_pairs",
+    "udp_ratio",
+    "n_flows",
+    "n_unique_dst_ratio",
+    "n_unique_dst_delta",
+    "dst_entropy_norm_ratio",
+    "dst_entropy_norm_delta",
+    "total_pkts_ratio",
+    "total_pkts_delta",
+    "n_unique_src_ratio",
+    "n_unique_src_delta",
+    "bytes_per_dst",
+    "top20_share"
+  ],
+  "models": {
+    "rf": {
+      "role": "main",
+      "params": {
+        "max_depth": 6,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "n_estimators": 200
+      },
+      "threshold": 0.5833,
+      "second_threshold": 0.5
+    },
+    "xgb": {
+      "role": "comparison",
+      "params": {},
+      "threshold": 0.7097,
+      "second_threshold": 0.5
+    }
+  },
+  "training": "PNETLab S1+A trainval (has_history) + MAWI train days (benign + injected runs), data/realnet/",
+  "test": {
+    "mawi_days": [
+      "20230205",
+      "20230325",
+      "20230610",
+      "20230801"
+    ],
+    "secondary": [
+      "B",
+      "C"
+    ],
+    "reference_model": "D32 final_pl12_rf/xgb"
+  },
+  "targets_R7": {
+    "mawi_benign_alarm_rate_max": 0.01,
+    "alarms_per_24_per_hour_max": 0.5,
+    "injected_recall_ge8_targets_min": 0.9,
+    "B_recall_min": 0.95,
+    "C_recall_min": 0.9,
+    "BC_fpr_max": 0.02
+  }
+}
