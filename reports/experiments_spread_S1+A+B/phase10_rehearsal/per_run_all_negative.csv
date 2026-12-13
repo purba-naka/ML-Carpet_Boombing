@@ -1,0 +1,17 @@
+group,subclass,n,flagged,mean_proba,flagged_share
+B996452,benign,16,0,0.0,0.0
+B996460,benign,5,0,0.0,0.0
+B996466,benign,9,0,0.0,0.0
+B996467,benign,30,0,0.0,0.0
+B996468,benign,30,0,0.0,0.0
+B996478,benign,30,0,0.0,0.0
+B996481,benign,1,0,0.0,0.0
+B997797,benign,60,0,0.0,0.0
+B997804,benign,26,0,0.0,0.0
+A-C01,carpet,12,0,0.0,0.0
+A-C02,carpet,12,0,0.0,0.0
+C11,carpet,14,0,0.0,0.0
+C12,carpet,14,0,0.0,0.0
+A-F02,focused,12,0,0.0,0.0
+F2,focused,14,0,0.0,0.0
+F4,focused,14,0,0.0,0.0

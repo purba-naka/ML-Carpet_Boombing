@@ -1,0 +1,4 @@
+subclass,windows,fpr,fpr_d27
+benign,607,0.0,0.0016474464579901153
+benign_hard,46,0.0,0.0
+focused,36,0.1388888888888889,0.25

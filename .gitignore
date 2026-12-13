@@ -17,3 +17,5 @@ models/*
 # not for the public repo: proposal PDF and scratch files
 Final Report Pre Thesis*.pdf
 _tmp_*
+
+synthetic/raw/

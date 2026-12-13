@@ -58,6 +58,8 @@ CAPTURES = {
           "spoof_filter": None, "flow_timeout_s": 120, "rows_expected": None},
     "B": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": ["8.6.0.1", "10.0.0.1"],
           "spoof_filter": None, "flow_timeout_s": 120, "rows_expected": None},
+    "C": {"victim_prefixes": _NEW_SUBNETS, "attacker_ips": ["192.168.1.65"], "benign_sources": ["8.6.0.1", "10.0.0.1"],
+          "spoof_filter": None, "flow_timeout_s": 120, "rows_expected": None},
 }
 CAPTURE_FILES = {
     "S1": {"csvs": {str(s): ROOT / f"dataset/csv/sesi{s}_all.csv/sesi{s}_all.csv" for s in (1, 2, 3)},
@@ -69,6 +71,7 @@ CAPTURE_FILES = {
     "A": {"csvs": {"1": ROOT / "dataset/sesiA/csv/sesiA_all.csv"}, "attack_log": ROOT / "dataset/sesiA/attack_log.csv",
           "benign_phases": ROOT / "dataset/sesiA/benign_phases.csv"},
     "B": {"csvs": {"1": ROOT / "dataset/sesiB/csv/sesiB_all.csv"}, "attack_log": ROOT / "dataset/sesiB/attack_log.csv"},
+    "C": {"csvs": {"1": ROOT / "dataset/sesiC/csv/sesiC_all.csv"}, "attack_log": ROOT / "dataset/sesiC/attack_log.csv"},
 }
 ACTIVE_CAPTURES = tuple(os.environ.get("CARPET_CAPTURES", "S1").split(","))
 _unknown_captures = set(ACTIVE_CAPTURES) - set(CAPTURES)
@@ -119,6 +122,15 @@ FAILED_RUNS = {
         "A-C04": "attack starts 552 s after start_ts, 9 of 12 minutes empty",
         "A-C11": "attack starts 549 s after start_ts, 9 of 12 minutes empty, benign background nearly dead",
     },
+    # D33: from capture_validation_B.csv only, before any model output on B.
+    "B": {
+        "B-C03": "no attacker flow into 203.0.113.0/24 during the whole run",
+        "B-C06": "no attacker flow into 203.0.113.0/24 during the whole run",
+        "B-C10": "no attacker flow into 203.0.113.0/24 during the whole run",
+        "B-F02": "no attacker flow into 203.0.113.0/24 during the whole run",
+        "B-F05": "no attacker flow into 203.0.113.0/24 during the whole run",
+        "B-F03": "attack only in 1 of 12 minutes, minutes 1 to 11 empty",
+    },
 }
 # D30: hard benign phases come from the benign scheduler, not from attack_log, when a capture has a
 # `benign_phases` file (CAPTURE_FILES). Its times replace the logged ones and `subnet` "*" means every
@@ -146,11 +158,14 @@ BOUNDARY_BUFFER_SECONDS = 60
 BENIGN_BLOCK_SECONDS = 1800
 NEAR_ATTACK_SECONDS = 600
 MIN_USABLE_WINDOWS_PER_RUN = 10
+# D35: sesi C runs last 5 minutes (5 full windows), a protocol deviation accepted for the supplementary test.
+MIN_USABLE_WINDOWS_BY_CAPTURE = {"C": 4}
 
 # CSV Timestamp has no zone. Read as naive UTC it lines up with attack_log epochs (verified).
 TIMESTAMP_FORMAT = "%d/%m/%Y %I:%M:%S %p"
 
-HOLDOUT_CAPTURES = ("B",)
+# D35: C is a supplementary test for the frozen D32 models, never trained on.
+HOLDOUT_CAPTURES = ("B", "C")
 CODE_CHECK_CAPTURES = ("TA", "TB")
 CV_FOLDS = 5
 

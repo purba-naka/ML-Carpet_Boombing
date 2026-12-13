@@ -189,9 +189,11 @@ def check_windows(windows: pd.DataFrame, log: pd.DataFrame) -> None:
     usable = windows[windows.status.isin(list(config.USABLE_STATUSES))]
     per_run = usable.run_id.value_counts()
     runs = log.run_id[(run_kinds(log) != TEST) & ~log.run_id.isin(config.FAILED_RUN_IDS)]
-    low = {r: int(per_run.get(r, 0)) for r in runs if per_run.get(r, 0) < config.MIN_USABLE_WINDOWS_PER_RUN}
+    capture_of = log.set_index("run_id").capture
+    need = {r: config.MIN_USABLE_WINDOWS_BY_CAPTURE.get(capture_of[r], config.MIN_USABLE_WINDOWS_PER_RUN) for r in runs}
+    low = {r: int(per_run.get(r, 0)) for r in runs if per_run.get(r, 0) < need[r]}
     if low:
-        problems.append(f"runs with fewer than {config.MIN_USABLE_WINDOWS_PER_RUN} usable windows: {low}")
+        problems.append(f"runs with fewer usable windows than the minimum {need}: {low}")
     benign = usable.subclass.isin([Subclass.BENIGN, Subclass.BENIGN_HARD])
     loud = (usable.attacker_flows > config.UNLOGGED_MIN_FLOWS) | (usable.attacker_pkts > config.UNLOGGED_MIN_PKTS)
     leaked = usable[benign & loud]

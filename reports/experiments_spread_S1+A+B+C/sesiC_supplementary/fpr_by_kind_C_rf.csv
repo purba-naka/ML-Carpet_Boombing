@@ -1,0 +1,4 @@
+subclass,windows,fpr,fpr_d27
+benign,13,0.0,0.0
+benign_hard,10,0.0,0.0
+focused,15,0.0,0.0

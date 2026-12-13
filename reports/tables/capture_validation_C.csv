@@ -1,0 +1,90 @@
+check,scope,value,expected,result
+1 header,csv 1,84 columns,"84 columns, same as S1",pass
+1 rows,csv 1,33670,33670,pass
+2 timestamps,all,0,0,pass
+3 log,all,10 runs,"unique ids, no overlap, known values",pass
+3 gap,C-C01 -> C-C02,120 s,>= 180 s,fail
+3 gap,C-C02 -> C-C03,120 s,>= 180 s,fail
+3 gap,C-C03 -> C-W01,120 s,>= 180 s,fail
+3 gap,C-W01 -> C-C04,120 s,>= 180 s,fail
+3 gap,C-C04 -> C-C05,120 s,>= 180 s,fail
+3 gap,C-C05 -> C-F01,120 s,>= 180 s,fail
+3 gap,C-F01 -> C-F02,120 s,>= 180 s,fail
+3 gap,C-F02 -> C-W02,120 s,>= 180 s,fail
+3 gap,C-W02 -> C-F03,120 s,>= 180 s,fail
+4 timing,C-C01,"first +0 s, last -35 s after end","first within 5 s, last <= 120 s",pass
+4 volume,C-C01,"32 flows, 148699 fwd packets",-,pass
+4 coverage,C-C01,5 of 5 minutes with attack,every minute,pass
+5 targets,C-C01,8,8,pass
+5 protocol,C-C01,32 of 32 flows are udp,all,pass
+5 dst port,C-C01,32 of 32 flows on port 53,all,pass
+4 timing,C-C02,"first +0 s, last -35 s after end","first within 5 s, last <= 120 s",pass
+4 volume,C-C02,"64 flows, 593631 fwd packets",-,pass
+4 coverage,C-C02,5 of 5 minutes with attack,every minute,pass
+5 targets,C-C02,16,16,pass
+5 protocol,C-C02,64 of 64 flows are udp,all,pass
+5 dst port,C-C02,64 of 64 flows on port 123,all,pass
+4 timing,C-C03,"first +0 s, last -90 s after end","first within 5 s, last <= 120 s",pass
+4 volume,C-C03,"96 flows, 960 fwd packets",-,pass
+4 coverage,C-C03,5 of 5 minutes with attack,every minute,pass
+5 targets,C-C03,32,32,pass
+5 protocol,C-C03,96 of 96 flows are tcp,all,pass
+5 dst port,C-C03,96 of 96 flows on port 80,all,pass
+4 timing,C-C04,"first +0 s, last -35 s after end","first within 5 s, last <= 120 s",pass
+4 volume,C-C04,"256 flows, 594680 fwd packets",-,pass
+4 coverage,C-C04,5 of 5 minutes with attack,every minute,pass
+5 targets,C-C04,64,64,pass
+5 protocol,C-C04,256 of 256 flows are udp,all,pass
+5 dst port,C-C04,256 of 256 flows on port 53,all,pass
+4 timing,C-C05,"first +0 s, last -29 s after end","first within 5 s, last <= 120 s",pass
+4 volume,C-C05,"48 flows, 360 fwd packets",-,pass
+4 coverage,C-C05,5 of 5 minutes with attack,every minute,pass
+5 targets,C-C05,12,12,pass
+5 protocol,C-C05,48 of 48 flows are tcp,all,pass
+5 dst port,C-C05,48 of 48 flows on port 80,all,pass
+4 timing,C-F01,"first +0 s, last -34 s after end","first within 5 s, last <= 120 s",pass
+4 volume,C-F01,"8 flows, 561483 fwd packets",-,pass
+4 coverage,C-F01,5 of 5 minutes with attack,every minute,pass
+5 targets,C-F01,2,2,pass
+5 protocol,C-F01,8 of 8 flows are udp,all,pass
+5 dst port,C-F01,8 of 8 flows on port 53,all,pass
+4 timing,C-F02,"first +0 s, last -89 s after end","first within 5 s, last <= 120 s",pass
+4 volume,C-F02,"3 flows, 30 fwd packets",-,pass
+4 coverage,C-F02,5 of 5 minutes with attack,every minute,pass
+5 targets,C-F02,1,1,pass
+5 protocol,C-F02,3 of 3 flows are tcp,all,pass
+5 dst port,C-F02,3 of 3 flows on port 80,all,pass
+4 timing,C-F03,"first +0 s, last -34 s after end","first within 5 s, last <= 120 s",pass
+4 volume,C-F03,"12 flows, 147763 fwd packets",-,pass
+4 coverage,C-F03,5 of 5 minutes with attack,every minute,pass
+5 targets,C-F03,3,3,pass
+5 protocol,C-F03,12 of 12 flows are udp,all,pass
+5 dst port,C-F03,12 of 12 flows on port 123,all,pass
+6 unlogged,outside attack runs,0 windows,0 windows over the D28 rule,pass
+7 full windows,C-C01,5,>= 10,fail
+7 full windows,C-C02,5,>= 10,fail
+7 full windows,C-C03,5,>= 10,fail
+7 full windows,C-W01,5,>= 10,fail
+7 full windows,C-C04,5,>= 10,fail
+7 full windows,C-C05,5,>= 10,fail
+7 full windows,C-F01,5,>= 10,fail
+7 full windows,C-F02,5,>= 10,fail
+7 full windows,C-W02,5,>= 10,fail
+7 full windows,C-F03,5,>= 10,fail
+8 capture gaps,all,0 empty minutes,0,pass
+10 background,198.51.100.0/24,"69 quiet minutes, 1 stretches of >= 3 min",no stretch,warn
+10 quiet,198.51.100.0/24,2026-12-11 15:12:00 to 2026-12-11 16:20:00,-,warn
+10 background,203.0.113.0/24,"0 quiet minutes, 0 stretches of >= 3 min",no stretch,pass
+10 benign bracket,before first run,3 min,>= 60 min,warn
+10 benign bracket,after last run,13 min,>= 60 min,warn
+9 design,carpet runs >= 10,False,True,fail
+9 design,focused runs >= 6,False,True,fail
+9 design,hard benign runs >= 4,False,True,fail
+9 design,"carpet dst 4,6,8,12,16,32 each present",False,True,fail
+9 design,carpet with dst < 16 >= 4,False,True,fail
+9 design,skewed carpet >= 4,False,True,fail
+9 design,each vector >= 2 in carpet,False,True,fail
+9 design,each vector >= 1 in focused,False,True,fail
+9 design,n_src 1 and multi each >= 40% of attacks,False,True,fail
+9 design,attacks with wide or flash background >= 3,False,True,fail
+9 design,subnet 2 share >= 20%,True,True,pass

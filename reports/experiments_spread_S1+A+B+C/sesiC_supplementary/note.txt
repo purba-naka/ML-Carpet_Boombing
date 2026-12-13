@@ -1,0 +1,1 @@
+D35: sesi C scored once with the frozen D32 models (final_pl12_*.joblib), no retraining. B rows reproduce phase10_final exactly. C deviations in IMPLEMENTATION.md.

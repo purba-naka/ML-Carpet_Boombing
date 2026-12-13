@@ -1,0 +1,10 @@
+value,windows,runs,recall,recall_d27,slice
+False,28,2,1.0,1.0,unseen_condition
+True,24,2,0.0,0.125,unseen_condition
+32.0,28,2,1.0,1.0,cond_dst
+4.0,12,1,0.0,0.0,cond_dst
+6.0,12,1,0.0,0.25,cond_dst
+udp123.0,12,1,0.0,0.25,cond_vector
+udp53.0,40,3,0.7,0.7,cond_vector
+198.51.100.0/24,52,4,0.5384615384615384,0.5961538461538461,cond_subnet
+normal,52,4,0.5384615384615384,0.5961538461538461,cond_background

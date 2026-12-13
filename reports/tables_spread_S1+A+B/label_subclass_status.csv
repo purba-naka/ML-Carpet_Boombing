@@ -1,0 +1,6 @@
+subclass,exclude_boundary,exclude_failed,exclude_unlogged,ok,ok_weak
+benign,179,125,0,1642,0
+benign_hard,0,0,0,128,0
+carpet,0,0,0,352,1
+focused,0,0,0,219,0
+unlogged,0,0,30,0,0
