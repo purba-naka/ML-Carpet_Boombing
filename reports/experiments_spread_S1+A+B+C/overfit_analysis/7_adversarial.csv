@@ -1,0 +1,7 @@
+holdout,subset,n_holdout,adv_auc,top_shift_features
+B,all windows,773,0.9863790435153281,"Flow IAT Min__mean (0.13), Flow IAT Min__std (0.08), Flow IAT Min__max (0.07), n_unique_dst (0.06), dst_entropy (0.06)"
+B,carpet only,84,0.9990706319702601,"concentration_ratio (0.07), Fwd Packet Length Std__max (0.06), Packet Length Std__max (0.06), Flow IAT Std__max (0.05), Flow Packets/s__mean (0.04)"
+B,negatives only,689,0.9884660042424919,"Flow IAT Min__mean (0.15), Flow IAT Min__std (0.09), n_unique_dst (0.07), Flow IAT Min__max (0.07), dst_entropy (0.05)"
+C,all windows,63,0.9669792709945674,"Down/Up Ratio__std (0.07), Fwd Header Length__mean (0.05), Fwd Header Length__max (0.04), Flow IAT Min__max (0.04), Flow IAT Min__std (0.04)"
+C,carpet only,25,0.9995539033457248,"Flow IAT Min__std (0.12), Packet Length Std__max (0.11), Flow IAT Min__mean (0.08), n_flows (0.08), Flow IAT Min__max (0.07)"
+C,negatives only,38,0.9494736842105264,"Flow IAT Min__max (0.06), Flow IAT Std__max (0.05), Fwd Header Length__mean (0.05), Down/Up Ratio__std (0.04), Flow IAT Std__std (0.04)"

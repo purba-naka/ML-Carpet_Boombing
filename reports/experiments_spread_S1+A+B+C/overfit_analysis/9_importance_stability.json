@@ -1,0 +1,19 @@
+{
+  "spearman_min": 0.7596837944664032,
+  "spearman_mean": 0.8478260869565217,
+  "top5_in_every_fold": [
+    "concentration_ratio",
+    "dst_entropy",
+    "dst_entropy_norm",
+    "n_unique_dst"
+  ],
+  "top5_any_fold": [
+    "concentration_ratio",
+    "dst_entropy",
+    "dst_entropy_norm",
+    "n_src_dst_pairs",
+    "n_unique_dst",
+    "total_pkts",
+    "udp_ratio"
+  ]
+}
