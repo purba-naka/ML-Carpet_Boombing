@@ -1,0 +1,1 @@
+D36: MAWI external false alarm test, frozen D32 models, one shot. See IMPLEMENTATION.md D36.
