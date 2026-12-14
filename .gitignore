@@ -13,9 +13,14 @@ models/*
 !models/pl12_declaration.json
 !models/final_pl12_*.joblib
 !models/stage_a/
+!models/thesis_declaration.json
+!models/thesis_*.joblib
 
 # not for the public repo: proposal PDF and scratch files
 Final Report Pre Thesis*.pdf
 _tmp_*
 
 synthetic/raw/
+
+# console output of long runs, the numbers live in the CSV next to them
+reports/thesis_scope/*.log

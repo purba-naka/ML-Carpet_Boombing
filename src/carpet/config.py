@@ -101,6 +101,33 @@ CONSTANT_COLUMNS = ("Bwd PSH Flags", "Fwd URG Flags", "Bwd URG Flags", "URG Flag
                     "CWR Flag Count", "ECE Flag Count", "Fwd Bytes/Bulk Avg",
                     "Fwd Packet/Bulk Avg", "Fwd Bulk Rate Avg")
 
+# DT1: CIC-DDoS2019 day 01-12, one file per vector. Branch thesis-scope writes only under these two folders,
+# because data/ is shared with other branches through a junction.
+CIC_RAW = ROOT / "synthetic/raw/cic_ddos2019/01-12"
+CIC_VECTORS = ("DrDoS_DNS", "DrDoS_LDAP", "DrDoS_NTP", "DrDoS_SSDP", "DrDoS_UDP", "Syn")
+THESIS_DATA = ROOT / "data/thesis_scope"
+THESIS_REPORTS = REPORTS / "thesis_scope"
+CIC_FLOWS = THESIS_DATA / "cic_flows.parquet"
+CIC_VICTIM = "192.168.50.1"
+
+# Reconstruction design (DT2-DT4, DT12-DT14). Every value here is a design parameter that the thesis reports.
+RECON_N = (4, 8, 12, 16, 32, 64, 128)
+RECON_SPREADS = ("uniform", "skewed")
+RECON_ZIPF_S = 1.0
+RECON_PER_MINUTE = {"carpet": 4, "focused": 2, "benign": 1, "benign_hard": 1}
+RECON_HARD_HOSTS = (20, 60)
+RECON_MIN_ATTACK_FLOWS = 5
+RECON_TEST_SHARE = 0.2
+RECON_GAP_MINUTES = 1
+RECON_BLOCK_MINUTES = 2
+RECON_BG_TEST_SHARE = 0.2
+RECON_MATCHED_PKTS = (100, 120_000)
+RECON_VOLUME = os.environ.get("RECON_VOLUME", "full")
+if RECON_VOLUME not in ("full", "matched"):
+    raise ValueError(f"RECON_VOLUME must be full or matched, got {RECON_VOLUME!r}")
+RECON_DIR = THESIS_DATA / f"recon_{RECON_VOLUME}"
+PNET_SPLIT = THESIS_DATA / "pnet_split.parquet"
+
 SEED = 42
 WINDOW_SECONDS = 60
 UDP = 17
@@ -181,6 +208,11 @@ TUNE_SPACE = {
             "learning_rate": [0.03, 0.05, 0.1, 0.2], "subsample": [0.7, 0.85, 1.0],
             "colsample_bytree": [0.7, 0.85, 1.0], "gamma": [0, 0.5, 1, 2], "reg_lambda": [0.5, 1, 2, 5]},
 }
+# DT8: thesis-scope search = D23 plus scale_pos_weight (PDF 3.2.4.4). It is searched as a factor on the
+# train fold ratio, because the ratio itself differs per fold.
+THESIS_TUNE_SPACE = {"rf": TUNE_SPACE["rf"],
+                     "xgb": {**TUNE_SPACE["xgb"], "spw_factor": [0.5, 1.0, 2.0]}}
+SMOTE_NEIGHBOURS = 5
 # Ablation and robustness reuse the agg_flow params, so only these two sets are searched.
 TUNE_SETS = ("agg", "agg_flow")
 
@@ -195,6 +227,8 @@ FORBIDDEN_FEATURES = frozenset({
     "Flow ID", "Src IP", "Dst IP", "Src Port", "Dst Port", "Timestamp", "ts", "session", "capture",
     "run_scenario", "run_dst", "run_spread", "run_proto", "run_dst_port", "run_sport_mode", "run_background",
     "run_n_src",
+    "vector", "minute", "role", "design_n", "design_spread", "bg_subnet", "bg_w", "hard_hosts", "seed",
+    "partition", "fold", "is_attack",
 })
 
 
