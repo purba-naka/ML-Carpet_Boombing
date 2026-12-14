@@ -1,0 +1,46 @@
+feature,gain
+dst_entropy,77.72691345214844
+mean_pkts_per_dst,66.86959838867188
+dst_entropy_norm,22.55495262145996
+total_bytes,17.64761734008789
+concentration_ratio,12.081774711608887
+max_pkts_per_dst,10.68873405456543
+Packet Length Mean__mean,10.569986343383789
+Flow Bytes/s__std,10.095785140991211
+Packet Length Std__std,8.520283699035645
+Total Length of Fwd Packet__max,8.45232105255127
+total_pkts,7.792201519012451
+Total Length of Fwd Packet__mean,7.2106451988220215
+n_unique_dst,6.754870891571045
+Fwd Header Length__std,6.7457594871521
+Fwd Header Length__mean,6.593352794647217
+Flow Packets/s__mean,6.268083095550537
+n_flows,5.583263874053955
+n_unique_src,5.532129764556885
+Fwd Packet Length Std__std,4.635412216186523
+n_src_dst_pairs,4.619537353515625
+Flow Bytes/s__mean,4.58025598526001
+Fwd Header Length__max,4.5623650550842285
+Down/Up Ratio__mean,4.380982398986816
+Flow Bytes/s__max,4.0938520431518555
+Fwd Packet Length Std__max,4.062198638916016
+Flow Duration__max,4.022277355194092
+udp_ratio,3.8577890396118164
+Down/Up Ratio__std,3.604515790939331
+Flow IAT Std__std,3.309601306915283
+Flow IAT Min__max,3.1738569736480713
+Flow Packets/s__std,2.990097761154175
+Flow IAT Min__mean,2.8494787216186523
+Flow Duration__mean,2.699753761291504
+Packet Length Mean__max,2.6924538612365723
+Packet Length Std__mean,2.4589977264404297
+Packet Length Std__max,2.172088623046875
+Flow IAT Min__std,2.0915942192077637
+Flow IAT Std__mean,0.0
+Total Length of Fwd Packet__std,0.0
+Flow Duration__std,0.0
+Flow IAT Std__max,0.0
+Fwd Packet Length Std__mean,0.0
+Flow Packets/s__max,0.0
+Packet Length Mean__std,0.0
+Down/Up Ratio__max,0.0

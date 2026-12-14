@@ -1,0 +1,6 @@
+feature,gain
+dst_entropy,43.46802520751953
+mean_pkts_per_dst,22.620502471923828
+dst_entropy_norm,11.127471923828125
+Packet Length Mean__mean,8.53083324432373
+Packet Length Mean__std,8.524033546447754

@@ -1,0 +1,6 @@
+feature,gain
+dst_entropy,72.26412963867188
+mean_pkts_per_dst,54.11471939086914
+Packet Length Mean__max,23.70780372619629
+Fwd Header Length__max,17.922460556030273
+dst_entropy_norm,17.268821716308594

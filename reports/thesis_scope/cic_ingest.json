@@ -1,0 +1,69 @@
+{
+  "header_diff": {
+    "only_cic": [],
+    "only_pnetlab": [],
+    "renamed": [
+      "Avg Bwd Segment Size -> Bwd Segment Size Avg",
+      "Avg Fwd Segment Size -> Fwd Segment Size Avg",
+      "Bwd Avg Bulk Rate -> Bwd Bulk Rate Avg",
+      "Bwd Avg Bytes/Bulk -> Bwd Bytes/Bulk Avg",
+      "Bwd Avg Packets/Bulk -> Bwd Packet/Bulk Avg",
+      "CWE Flag Count -> CWR Flag Count",
+      "Destination IP -> Dst IP",
+      "Destination Port -> Dst Port",
+      "Fwd Avg Bulk Rate -> Fwd Bulk Rate Avg",
+      "Fwd Avg Bytes/Bulk -> Fwd Bytes/Bulk Avg",
+      "Fwd Avg Packets/Bulk -> Fwd Packet/Bulk Avg",
+      "Init_Win_bytes_backward -> Bwd Init Win Bytes",
+      "Init_Win_bytes_forward -> FWD Init Win Bytes",
+      "Max Packet Length -> Packet Length Max",
+      "Min Packet Length -> Packet Length Min",
+      "Source IP -> Src IP",
+      "Source Port -> Src Port",
+      "Total Backward Packets -> Total Bwd packets",
+      "Total Fwd Packets -> Total Fwd Packet",
+      "Total Length of Bwd Packets -> Total Length of Bwd Packet",
+      "Total Length of Fwd Packets -> Total Length of Fwd Packet",
+      "act_data_pkt_fwd -> Fwd Act Data Pkts",
+      "min_seg_size_forward -> Fwd Seg Size Min"
+    ]
+  },
+  "vectors": {
+    "DrDoS_DNS": {
+      "rows_in": 5074413,
+      "rows_with_blanked_cell": 1959147,
+      "attack": 5071011,
+      "benign": 3402
+    },
+    "DrDoS_LDAP": {
+      "rows_in": 2181542,
+      "rows_with_blanked_cell": 338594,
+      "attack": 2179930,
+      "benign": 1612
+    },
+    "DrDoS_NTP": {
+      "rows_in": 1217007,
+      "rows_with_blanked_cell": 325764,
+      "attack": 1202642,
+      "benign": 14365
+    },
+    "DrDoS_SSDP": {
+      "rows_in": 2611374,
+      "rows_with_blanked_cell": 278499,
+      "attack": 2610611,
+      "benign": 763
+    },
+    "DrDoS_UDP": {
+      "rows_in": 3136802,
+      "rows_with_blanked_cell": 261873,
+      "attack": 3134645,
+      "benign": 2157
+    },
+    "Syn": {
+      "rows_in": 1582681,
+      "rows_with_blanked_cell": 202317,
+      "attack": 1582289,
+      "benign": 392
+    }
+  }
+}

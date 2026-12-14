@@ -1,0 +1,23 @@
+{
+  "rf": {
+    "params": {},
+    "picked_pr_auc": 0.9962525462741265,
+    "default_pr_auc": 0.9966046653672697,
+    "range": 0.004773249204200192
+  },
+  "xgb": {
+    "params": {
+      "subsample": 0.7,
+      "spw_factor": 0.5,
+      "reg_lambda": 0.5,
+      "n_estimators": 100,
+      "max_depth": 5,
+      "learning_rate": 0.1,
+      "gamma": 2,
+      "colsample_bytree": 0.85
+    },
+    "picked_pr_auc": 0.9970576067403834,
+    "default_pr_auc": 0.9968387235351726,
+    "range": 0.007744547902853283
+  }
+}

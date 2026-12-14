@@ -1,0 +1,30 @@
+{
+  "plan": {
+    "gap": {
+      "DrDoS_DNS": 1,
+      "DrDoS_LDAP": 1,
+      "DrDoS_NTP": 1,
+      "DrDoS_SSDP": 1,
+      "DrDoS_UDP": 1,
+      "Syn": 1
+    },
+    "test": {
+      "DrDoS_DNS": 6,
+      "DrDoS_LDAP": 2,
+      "DrDoS_NTP": 19,
+      "DrDoS_SSDP": 3,
+      "DrDoS_UDP": 6,
+      "Syn": 1
+    },
+    "train": {
+      "DrDoS_DNS": 25,
+      "DrDoS_LDAP": 8,
+      "DrDoS_NTP": 75,
+      "DrDoS_SSDP": 10,
+      "DrDoS_UDP": 22,
+      "Syn": 3
+    }
+  },
+  "windows": "{('test', 'benign'): 37, ('test', 'benign_hard'): 37, ('test', 'carpet'): 148, ('test', 'focused'): 74, ('train', 'benign'): 143, ('train', 'benign_hard'): 143, ('train', 'carpet'): 572, ('train', 'focused'): 286}",
+  "pnet_partition": "{('bg_reserved', 'A'): 194, ('bg_reserved', 'S1'): 70, ('holdout', 'B'): 773, ('holdout', 'C'): 63, ('trainval', 'A'): 544, ('trainval', 'S1'): 761}"
+}

@@ -1,0 +1,1 @@
+Thesis-scope final (DT15-DT19), declared in models/thesis_declaration.json, one shot.

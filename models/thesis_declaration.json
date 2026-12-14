@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-13",
+  "features": [
+    "n_unique_dst",
+    "dst_entropy",
+    "dst_entropy_norm",
+    "concentration_ratio",
+    "total_pkts",
+    "total_bytes",
+    "mean_pkts_per_dst",
+    "max_pkts_per_dst",
+    "n_unique_src",
+    "n_src_dst_pairs",
+    "udp_ratio",
+    "n_flows",
+    "Flow IAT Std__mean",
+    "Flow IAT Std__std",
+    "Flow IAT Std__max",
+    "Fwd Packet Length Std__mean",
+    "Fwd Packet Length Std__std",
+    "Fwd Packet Length Std__max",
+    "Packet Length Std__mean",
+    "Packet Length Std__std",
+    "Packet Length Std__max",
+    "Flow Duration__mean",
+    "Flow Duration__std",
+    "Flow Duration__max",
+    "Flow Packets/s__mean",
+    "Flow Packets/s__std",
+    "Flow Packets/s__max",
+    "Total Length of Fwd Packet__mean",
+    "Total Length of Fwd Packet__std",
+    "Total Length of Fwd Packet__max",
+    "Flow IAT Min__mean",
+    "Flow IAT Min__std",
+    "Flow IAT Min__max",
+    "Fwd Header Length__mean",
+    "Fwd Header Length__std",
+    "Fwd Header Length__max",
+    "Down/Up Ratio__mean",
+    "Down/Up Ratio__std",
+    "Down/Up Ratio__max",
+    "Packet Length Mean__mean",
+    "Packet Length Mean__std",
+    "Packet Length Mean__max",
+    "Flow Bytes/s__mean",
+    "Flow Bytes/s__std",
+    "Flow Bytes/s__max"
+  ],
+  "seed": 42,
+  "main_variant": "full",
+  "window_assignment": "spread",
+  "main_threshold": 0.5,
+  "max_fpr_rule": 0.01,
+  "mawi_days": [
+    "202301101400",
+    "202302051400",
+    "202303251400",
+    "202305201400",
+    "202306101400",
+    "202306251400",
+    "202308011400"
+  ],
+  "main_model": "rf",
+  "comparison_model": "xgb",
+  "variants": {
+    "full": {
+      "n_train": 2449,
+      "n_pos": 841,
+      "rf": {
+        "params": {},
+        "low_fpr_threshold": 0.5266666666666667,
+        "file": "thesis_full_rf.joblib"
+      },
+      "xgb": {
+        "params": {
+          "subsample": 0.7,
+          "spw_factor": 0.5,
+          "reg_lambda": 0.5,
+          "n_estimators": 100,
+          "max_depth": 5,
+          "learning_rate": 0.1,
+          "gamma": 2,
+          "colsample_bytree": 0.85
+        },
+        "low_fpr_threshold": 0.5681505799293518,
+        "file": "thesis_full_xgb.joblib"
+      }
+    },
+    "matched": {
+      "n_train": 2449,
+      "n_pos": 841,
+      "rf": {
+        "params": {},
+        "low_fpr_threshold": 0.6400000000000001,
+        "file": "thesis_matched_rf.joblib"
+      },
+      "xgb": {
+        "params": {},
+        "low_fpr_threshold": 0.6687381863594055,
+        "file": "thesis_matched_xgb.joblib"
+      }
+    }
+  }
+}
