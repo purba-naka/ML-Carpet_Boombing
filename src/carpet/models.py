@@ -67,6 +67,44 @@ def random_forest(**params):
     return make_pipeline(SimpleImputer(strategy="median"), RandomForestClassifier(**{**base, **params}))
 
 
+class Smote(ClassifierMixin, BaseEstimator):
+    """DT9: SMOTE on the rows `fit` gets (a train fold), then the wrapped model. Predict never resamples.
+
+    Written here instead of pulling in imbalanced-learn for one experiment. Missing cells are filled
+    with the train median first, because interpolating between NaN gives NaN.
+    """
+
+    def __init__(self, model=None, k: int = config.SMOTE_NEIGHBOURS):
+        self.model, self.k = model, k
+
+    def fit(self, X, y):
+        from sklearn.neighbors import NearestNeighbors
+        X, y = np.asarray(X, dtype=float), np.asarray(y)
+        self.median_ = np.nan_to_num(np.nanmedian(X, axis=0))
+        X = np.where(np.isnan(X), self.median_, X)
+        minority = int((y == 1).sum() < (y == 0).sum())
+        Xm = X[y == minority]
+        need = abs(int((y == 1).sum() - (y == 0).sum()))
+        rng = np.random.default_rng(config.SEED)
+        _, nn = NearestNeighbors(n_neighbors=min(self.k + 1, len(Xm))).fit(Xm).kneighbors(Xm)
+        base = rng.integers(len(Xm), size=need)
+        other = nn[base, rng.integers(1, nn.shape[1], size=need)]
+        new = Xm[base] + rng.random((need, 1)) * (Xm[other] - Xm[base])
+        self.model.fit(np.vstack([X, new]), np.concatenate([y, np.full(need, minority)]))
+        self.classes_ = np.array([0, 1])
+        return self
+
+    def _fill(self, X):
+        X = np.asarray(X, dtype=float)
+        return np.where(np.isnan(X), self.median_, X)
+
+    def predict_proba(self, X):
+        return self.model.predict_proba(self._fill(X))
+
+    def predict(self, X):
+        return self.model.predict(self._fill(X))
+
+
 def xgboost(scale_pos_weight: float, **params):
     """XGBoost. scale_pos_weight is negatives over positives of the TRAIN fold, so the caller passes it."""
     base = dict(n_estimators=300, learning_rate=0.1, max_depth=4, subsample=0.9, colsample_bytree=0.9,
