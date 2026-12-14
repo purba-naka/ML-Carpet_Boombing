@@ -228,15 +228,33 @@ Angka lengkap ada di `reports/experiments_spread_S1+A/`.
 | Subbab proposal | Proposal | Implementasi | Keputusan | Status |
 |---|---|---|---|---|
 | 3.2.3.1 Window | Flow masuk window **berdasarkan waktu mulainya** | Metode **`spread`**: flow dibagi ke setiap window yang dilaluinya. `start` sebagai pembanding. Menit serangan yang tampak kosong turun dari 64 ke 1, recall CV S1 naik dari 0,860 ke 0,992 | D21, D22 | **Perlu persetujuan pembimbing** |
-| 3.2.1, 3.2.2.4, 3.2.4.2 Sumber data | CIC-DDoS2019 (direkonstruksi ala DoLLM) + PNETLab untuk latih, MAWI/MAWILab untuk uji robustness eksternal | **PNETLab saja**: S1 + sesi A untuk latih, sesi B untuk hold-out. CIC-DDoS2019 dan MAWI belum dikerjakan | D1, D25, K6 | **Perlu persetujuan pembimbing** (dikeluarkan atau jadi pekerjaan lanjutan) |
+| 3.2.1, 3.2.2.4, 3.2.4.2 Sumber data | CIC-DDoS2019 (direkonstruksi ala DoLLM) + PNETLab untuk latih, MAWI/MAWILab untuk uji robustness eksternal | **Branch `thesis-scope`: sesuai proposal.** CIC 01-12 direkonstruksi + PNETLab S1+A untuk latih, uji CIC (20% menit akhir per vektor), PNETLab B+C, MAWI 7 hari baru. Branch `experiment` (D32) tetap PNETLab saja | DT1–DT19 | Selesai di `thesis-scope` |
 | 3.2.2.4 Kelas negatif | Benign + DDoS single-target | Ditambah **benign sulit** (wide 20–60 host, flash, sweep) supaya model tidak belajar "banyak tujuan = carpet" | D26, D30 | Berjalan |
 | 3.2.2.4 Pelabelan PNETLab | Berdasarkan waktu dan host skenario | Berdasarkan waktu **dan subnet** dari log. Ditambah aturan pengecualian: batas run, uji coba, serangan tak tercatat, run gagal | D4, D28, D29 | Berjalan |
 | 3.2.2.5 Ketidakseimbangan kelas | Pembobotan kelas, mempertimbangkan SMOTE atau undersampling | **Pembobotan kelas saja** (`class_weight`, `scale_pos_weight` dari fold latih). Tanpa resampling | – | Berjalan |
 | 3.2.3.2 Fitur agregat | Volume "paket atau byte" | Entropi dan konsentrasi dari **paket**. Ditambah `dst_entropy_norm` dan `n_flows` | D13, D14 | Berjalan |
 | 3.2.4.1 Fitur flow + agregat | Gabungan fitur flow dan agregat (caranya tidak dijelaskan) | Fitur flow diringkas menjadi **rata-rata, simpangan baku, dan maksimum per window** dari 11 kolom terpilih | D15 | Perlu ditulis di Bab 3 |
-| 3.2.4.3 Split | Split acak terstratifikasi 80:20 atau 70:30, stratified k-fold 5 atau 10 | **Hold-out per sesi** (sesi B) dan **CV 5 fold per grup** (run atau blok 30 menit), distratifikasi per subclass. Split acak akan bocor karena jendela yang bertetangga hampir identik | D12 → D25, D17 | Berjalan |
+| 3.2.4.3 Split | Split acak terstratifikasi 80:20 atau 70:30, stratified k-fold 5 atau 10 | **Hold-out per sesi** (sesi B) dan **CV 5 fold per grup** (run atau blok 30 menit), distratifikasi per subclass. Split acak akan bocor karena jendela yang bertetangga hampir identik | D12 → D25, D17 | Berjalan. Di `thesis-scope` split acak versi PDF dilaporkan sebagai pembanding (CV recall 0,993 vs 0,954 grouped) |
 | 3.2.4.4 Tuning | Grid atau randomized search, termasuk `scale_pos_weight` | Randomized search 30 kombinasi, pemilihan dengan aturan satu standard error, `scale_pos_weight` tidak disetel | D23 | Berjalan |
 | 3.2.5 Metrik | Accuracy, precision, recall, F1, confusion matrix, ROC-AUC, FPR, waktu inferensi, feature importance | Semua itu, ditambah **PR-AUC** (skor utama tuning) dan **titik operasi FPR ≤ 1%** (D27). Ditambah pembanding **aturan satu ambang** di setiap evaluasi | D27 | Berjalan |
 | 3.2.2.4 Ablation | Tanpa jumlah tujuan unik dan volume | Sudah dijalankan, ditambah ablation tanpa entropi, sebaran, sumber, protokol, flow saja, dan kolom artefak | D19 | Selesai |
 | 3.2.3.1 Window 5 dan 30 detik | Opsional sebagai ablation | Belum dikerjakan | P10 | Opsional |
 | 3.2.6 Testbed | Satu subnet, satu korban, IDS di jalur | Dua subnet (64 VPCS + ARP responder), R1 + FortiGate, server dan klien benign Tiny Core, capture di bridge `vnet7_3`. SIEM, ML engine live, dan Suricata belum dibangun | – | Perlu ditulis ulang (bahan di `dataset/sesiA/docs/`) |
+
+
+### 6.1 Hasil branch `thesis-scope` (CIC rekonstruksi + PNETLab, uji sekali 2026-12-13)
+
+Rencana dan keputusan: `PLAN_THESIS_SCOPE.md`, `IMPLEMENTATION.md` DT1–DT19. Ringkasan: `reports/thesis_scope/summary.md`.
+
+| Data uji | Model | Recall | Precision | FPR | PR-AUC |
+|---|---|---|---|---|---|
+| CIC rekonstruksi (296 window, 148 carpet) | RF (utama) | 0,966 | 0,993 | 0,007 | 0,997 |
+| PNETLab B+C (836 window, 109 carpet) | RF | 1,000 | 0,932 | 0,011 | 0,994 |
+| MAWI 7 hari baru (2.176 window) | RF | – | – | 0,301 | – |
+
+- Rekonstruksi CIC: satu menit serangan single-target dipetakan ke N = 4–128 host (uniform dan Zipf). Negatif = focused dari vektor sama, benign, benign sulit. Latar dari benign PNETLab S1+A, tidak pernah MAWI. Label dari desain.
+- Ablation PDF (tanpa `n_unique_dst` dan volume): CV PR-AUC 0,993. Fitur terpenting: entropi dan rasio konsentrasi.
+- CIC saja → PNETLab: recall 0,29. PNETLab saja → CIC: FPR 0,24. Kedua sumber saling melengkapi, rekonstruksi tidak menggantikan testbed.
+- Perbandingan adil di 7 hari MAWI yang sama (diagnostik): RF D32 39,2% alarm, RF baru 30,1%. Turun di 5 dari 7 hari, tetapi masih tinggi.
+- Diagnostik overfitting (`reports/thesis_scope/overfit/summary.md`): skor uji ≥ CV, learning curve naik, tidak ada kurva U, permutasi p = 0,032. Batasnya generalisasi ke vektor/capture baru (recall 0,849) dan MAWI.
+- Catatan: B+C sudah pernah dibuka untuk D32. Interval recall uji CIC 0,917–1,000 (6 grup).

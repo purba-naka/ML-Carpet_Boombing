@@ -1,0 +1,3 @@
+train_side,test,auc,top_shift_features
+cic,test_cic,0.6535656066906067,"udp_ratio 0.09, total_pkts 0.04, Flow Duration__max 0.04"
+pnetlab,test_pnet,0.930399274047187,"Flow IAT Min__mean 0.11, Flow IAT Min__max 0.08, Flow IAT Min__std 0.07"

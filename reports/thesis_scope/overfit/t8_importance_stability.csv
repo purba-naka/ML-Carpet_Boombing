@@ -1,0 +1,13 @@
+feature,mean,std,spearman_min,spearman_mean,top5_in_every_fold
+dst_entropy,0.19453613238095466,0.005818269746749584,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+dst_entropy_norm,0.11550209669819175,0.005016705169493634,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+concentration_ratio,0.10989726828756177,0.0056812700716839986,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+n_unique_dst,0.10064265988941361,0.007115587593632678,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+n_src_dst_pairs,0.03916899078792322,0.0060739824352553555,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+total_pkts,0.03706246234080478,0.00627288351704888,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+Total Length of Fwd Packet__mean,0.037027670187756066,0.00839125516790967,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+Fwd Header Length__std,0.03162777883469432,0.0028965708042033396,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+mean_pkts_per_dst,0.03072255573913062,0.0007948333069832491,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+max_pkts_per_dst,0.027563489021381178,0.001825103499894102,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+Fwd Header Length__max,0.027329437469508767,0.0040943677107361225,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
+total_bytes,0.025453823607934235,0.007173410244697877,0.9458498023715414,0.9559288537549404,"concentration_ratio, dst_entropy, dst_entropy_norm, n_unique_dst"
