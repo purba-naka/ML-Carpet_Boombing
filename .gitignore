@@ -19,3 +19,6 @@ Final Report Pre Thesis*.pdf
 _tmp_*
 
 synthetic/raw/
+
+# sensor bundle output (scripts/make_sensor_bundle.py)
+dist/

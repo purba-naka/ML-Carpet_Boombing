@@ -1,0 +1,13 @@
+check,rows_live,rows_ref,matched,has_history_equal,max_feature_diff,worst_feature,max_proba_diff,alarm_equal_main,late_flows,duplicated_windows
+"a: sesi B, all windows vs pnet.parquet",906,906,906,True,0.0,n_unique_dst,2.220446049250313e-16,True,,
+"a: sesi B, windows scored by run_rn_final",906,763,763,True,0.0,n_unique_dst,2.220446049250313e-16,True,,
+"a: sesi C, all windows vs pnet.parquet",84,84,84,True,0.0,n_unique_dst,3.3306690738754696e-16,True,,
+"a: sesi C, windows scored by run_rn_final",84,59,59,True,0.0,n_unique_dst,3.3306690738754696e-16,True,,
+"a: MAWI val 20230225, benign windows vs mawi_20230225.parquet",3893,3877,3877,True,0.0,n_unique_dst,1.1102230246251565e-16,True,,
+"a: MAWI val 20230415, benign windows vs mawi_20230415.parquet",3826,3794,3794,True,0.0,n_unique_dst,1.1102230246251565e-16,True,,
+"a: MAWI test 20230205, benign proba vs final predictions",3511,177,177,True,,,1.1102230246251565e-16,True,,
+"a: MAWI test 20230325, benign proba vs final predictions",3661,296,296,True,,,1.1102230246251565e-16,True,,
+"a: MAWI test 20230610, benign proba vs final predictions",2828,174,174,True,,,1.1102230246251565e-16,True,,
+"a: MAWI test 20230801, benign proba vs final predictions",3238,137,137,True,,,1.1102230246251565e-16,True,,
+"b: stream vs batch, sesi C (sorted by flow end)",84,84,84,True,1.1102230246251565e-16,dst_entropy_norm_delta,4.440892098500626e-16,True,0.0,0.0
+"b: stream vs batch, MAWI val 20230225",3893,3893,3893,True,1.4210854715202004e-14,total_pkts_delta,1.1102230246251565e-16,True,0.0,0.0
