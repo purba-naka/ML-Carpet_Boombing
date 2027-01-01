@@ -8,6 +8,7 @@ Repositori skripsi untuk mendeteksi DDoS *carpet bombing*, yaitu serangan yang m
 
 | Kebutuhan | Dokumen |
 |---|---|
+| Mulai di sini: eksperimen utama 22 fitur, dari pengumpulan data hingga alarm Suricata | [Laporan end-to-end](reports/eval_realnet/Laporan_E2E.md) |
 | Hasil penelitian RN-D39, termasuk MAWI dan uji tambahan CIC | [Laporan penelitian](reports/eval_realnet/Laporan_Penelitian_RN-D39.md) |
 | Pemeriksaan hasil dan protokol reanalisis | [Ringkasan evaluasi](reports/eval_realnet/summary.md) · [Protokol](reports/eval_realnet/protocol.md) |
 | Hasil VM dan audit perbedaan Suricata–CICFlowMeter | [Audit implementasi](reports/eval_realnet/Laporan_Implementasi_24_Desember.md) |
