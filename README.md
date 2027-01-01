@@ -1,10 +1,27 @@
 # Deteksi Carpet Bombing DDoS dengan Fitur Agregat per Subnet
 
-Repo skripsi: mendeteksi serangan *carpet bombing* (DDoS yang menyebar ke banyak host dalam satu subnet) dari flow CICFlowMeter, memakai fitur agregat per **(subnet /24, jendela 60 detik)** ditambah ringkasan fitur flow, dengan Random Forest (model utama) dan XGBoost (pembanding).
+Repositori skripsi untuk mendeteksi DDoS *carpet bombing*, yaitu serangan yang menyebar ke banyak alamat tujuan dan dapat membebani jalur jaringan bersama.
 
-Status per 1 Desember 2026: data latih S1 + sesi A sudah diproses, PL-11 (baseline, tuning, ablation, robustness) selesai, model final **sudah dideklarasikan dan dikunci (D32)**. Yang tersisa: sesi B ditangkap, lalu satu kali uji akhir.
+**Model yang dipakai pada branch ini:** RealNet RN-D39, dengan 22 fitur per subnet tujuan IPv4 `/24` setiap 60 detik. Random Forest dipakai pada sensor pasif Suricata; XGBoost menjadi pembanding evaluasi luring. Bagian pipeline D32 di bawah merupakan catatan tahap awal, bukan konfigurasi sensor saat ini.
 
-Dokumen lain:
+## Laporan dan panduan
+
+| Kebutuhan | Dokumen |
+|---|---|
+| Hasil penelitian RN-D39, termasuk MAWI dan uji tambahan CIC | [Laporan penelitian](reports/eval_realnet/Laporan_Penelitian_RN-D39.md) |
+| Pemeriksaan hasil dan protokol reanalisis | [Ringkasan evaluasi](reports/eval_realnet/summary.md) · [Protokol](reports/eval_realnet/protocol.md) |
+| Hasil VM dan audit perbedaan Suricata–CICFlowMeter | [Audit implementasi](reports/eval_realnet/Laporan_Implementasi_24_Desember.md) |
+| Pengembangan RN-D39 dan artefak uji final | [Ringkasan RealNet](reports/realnet/summary.md) · [Metrik final](reports/realnet/final/metrics.csv) |
+| Memasang atau menguji sensor | [Panduan pemasangan](docs/PANDUAN_PEMASANGAN_SENSOR.md) · [Deployment](docs/DEPLOY_SENSOR.md) · [GUI](tools/sensor/README_GUI.md) |
+| Membaca tahap sebelum RealNet | [Uji MAWI D36](reports/experiments_mawi/summary.md) · [Diagnostik overfitting model awal](reports/experiments_spread_S1+A+B+C/overfit_analysis/summary.md) |
+
+Hasil luring RN-D39, rekonstruksi CIC, uji lokal R3, dan pengujian VM mengukur hal berbeda. Uji lokal R3 menunjukkan jalur sensor berfungsi, tetapi tidak mengukur akurasi deployment pada VM.
+
+### Catatan pengembangan tahap awal (D32)
+
+Bagian berikut mendokumentasikan pipeline eksperimen awal. Per 1 Desember 2026, data latih S1 dan sesi A sudah diproses, konfigurasi D32 sudah dikunci, dan sesi B belum diuji pada tahap tersebut.
+
+Dokumen rujukan:
 
 | File | Isi |
 |---|---|

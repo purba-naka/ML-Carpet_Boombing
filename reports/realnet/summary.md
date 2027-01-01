@@ -1,10 +1,10 @@
 # Perbaikan Model Menuju Jaringan Nyata (RN, D37–D39)
 
-Branch: `enhance-realnet`
-Rencana: `PLAN_REALNET.md`
-Keputusan: `IMPLEMENTATION.md` D37 (rencana), D38 (perbaikan baseline dan fitur refleksi), D39 (deklarasi final)
-Deklarasi: `models/rn_declaration.json`
-Model: `models/rn_rf.joblib` (utama), `models/rn_xgb.joblib` (pembanding)
+Dokumen ini mencatat pengembangan dan pengujian final RN-D39. Pekerjaan awal dilakukan pada branch historis `enhance-realnet`; riwayatnya tersedia di `deploy-realnet`.
+
+- [Rencana RealNet](../../PLAN_REALNET.md) dan [catatan keputusan D37–D39](../../IMPLEMENTATION.md).
+- [Deklarasi final](../../models/rn_declaration.json) untuk model RF utama dan XGBoost pembanding.
+- [Laporan penelitian](../eval_realnet/Laporan_Penelitian_RN-D39.md) untuk reanalisis MAWI, pengujian CIC, dan status sensor.
 
 ---
 

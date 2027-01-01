@@ -1,4 +1,4 @@
-# Uji Eksternal MAWI: Alarm Palsu pada Trafik Nyata (D36)
+# Uji eksternal MAWI: alarm latar model D32 (D36)
 
 Tanggal: 2026-12-13
 Script: `tools/mawi_extract.sh` (unduh dan ekstraksi), `scripts/run_mawi.py` (penilaian)
@@ -9,15 +9,15 @@ Deklarasi: `IMPLEMENTATION.md` D36, ditulis sebelum ada data MAWI di disk
 
 ## 0. Ringkasan singkat
 
-**Model final D32 tidak siap dipakai langsung pada trafik internet nyata.** Pada jendela /24 yang ramai di link backbone MAWI, RF menyalakan alarm pada **48% jendela**. Itu terjadi pada 72 dari 180 /24, padahal hampir semuanya trafik biasa.
+Pada uji D36, RF D32 memicu alarm pada sekitar 48% jendela `/24` yang ramai di backbone MAWI, mencakup 72 dari 180 subnet. Ini adalah tingkat alarm latar, bukan persentase alarm palsu terkonfirmasi. Hasil tersebut menunjukkan bahwa uji lab tidak cukup untuk mendukung penggunaan langsung pada trafik internet nyata.
 
-Ini **bukan overfitting terhadap data latih**. Analisis overfitting dan uji B/C tetap berlaku untuk lingkungan testbed. Masalahnya adalah **pergeseran domain**:
+Uji ini tidak mengisolasi overfitting. Hasilnya konsisten dengan pergeseran distribusi dari laboratorium ke jaringan nyata:
 
 - Di testbed, jaringan korban hanya punya sekitar 10 host aktif. Di data latih, jendela benign paling banyak menyentuh 50 tujuan (median 6).
 - Di internet, /24 yang ramai memang wajar menerima trafik ke puluhan host sekaligus (median 18, persentil ke-90 sebanyak 63).
 - Model belajar bahwa "banyak tujuan dan merata = carpet". Itu benar di testbed, tapi tidak cukup di jaringan nyata.
 
-Hasil ini harus ditulis di skripsi sebagai **keterbatasan utama**. Ini juga arah penelitian lanjutan: deteksi carpet di jaringan nyata membutuhkan baseline normal per subnet.
+Temuan D36 menjadi salah satu alasan pengembangan baseline historis per subnet. Lihat [ringkasan RN-D39](../realnet/summary.md) untuk rancangan dan hasil lanjutan. Jangan gabungkan penyebut kedua pengujian.
 
 ---
 
