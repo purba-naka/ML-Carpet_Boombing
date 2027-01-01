@@ -177,3 +177,28 @@ Jangan menurunkan ambang, mengubah fitur atau melatih ulang RN-D39 untuk menutup
 ## 8. Rumusan yang dapat dipakai untuk Bab IV
 
 > Pengujian fungsional menunjukkan bahwa adapter Suricata EVE dapat menghasilkan skor Random Forest RN-D39 dan mencatat alarm pada subnet yang sesuai dengan skenario LIVE05. Alarm dicatat sekitar 174,62 detik setelah awal skenario berdasarkan waktu kedua log. Dari 19 jendela yang beririsan dengan lima run, 10 memiliki skor dan hanya satu memenuhi syarat riwayat. Pengujian terpisah pada PCAP tanggal 24 Desember menemukan duplikasi event EVE akibat konfigurasi pencatatan flow ganda serta perbedaan perhitungan paket dan byte antara Suricata dan CICFlowMeter. Dengan demikian, hasil ini mendukung kelayakan integrasi fungsional, tetapi belum membuktikan kesetaraan collector, akurasi deployment, atau jaminan waktu deteksi.
+
+
+## 9. Uji fungsional R3 pada VM, 1 Januari 2027
+
+**Sumber dan status bukti.** Bagian ini merangkum laporan tim testbed `Laporan_Stress_Test_RN-D39_01Jan2027.md`, bagian 2–3 dan 6. Sesi Januari terpisah dari audit Desember. Tim melaporkan hasil dari `scores.jsonl` dan GUI. Log mentah Januari belum tersedia untuk pemeriksaan silang. Waktu dalam tabel ini memakai **WIB (UTC+7)** dan menunjukkan jendela yang dinilai, bukan waktu alarm.
+
+Tim menjalankan tujuh skenario berurutan melalui jalur mirror → Suricata → adapter R3 → Random Forest → GUI. Ambang tetap 0,5833. Tim memilih jendela yang dianggap tidak bercampur dengan skenario lain. Misalnya, jendela 15:01 tidak dipakai karena memuat transisi BC4 ke BF1. Akibatnya, tabel tidak mewakili seluruh menit selama pengujian.
+
+| ID | Kondisi | Jendela WIB | Tujuan teramati | Skor RF | Alarm dilaporkan |
+|---|---|---|---:|---:|---|
+| BC1 | Tersebar, UDP | 14:53–14:54 | 32 | 0,787 | Ya |
+| BC2 | Tersebar, UDP | 14:56 | 16 | 0,735 | Ya |
+| BC3 | Tersebar, TCP-SYN | 14:57–14:58 | 24 | 0,540–0,544 | Tidak |
+| BC4 | Tersebar, UDP | 14:59–15:00 | 48 | 0,945–0,947 | Ya |
+| BF1 | Terpusat, UDP | 15:02 | 1 | 0,041 | Tidak |
+| BF2 | Terpusat, TCP-SYN | 15:03 | 2 | 0,118 | Tidak |
+| BC5 | Tersebar, UDP multisumber | 15:05–15:07 | 30 | 0,626–0,725 | Ya |
+
+**Interpretasi.** Pada BC5, tim mengamati 90 alamat sumber dan 30 tujuan dari rancangan 100 sumber dan 32 tujuan. Alarm pada BC5 menunjukkan bahwa deteksi berhasil dalam contoh multisumber ini, bukan bahwa jumlah sumber tidak memengaruhi model. Pada BF1, volume yang lebih besar daripada BC4 tidak memicu alarm. Hasil ini konsisten dengan peran sebaran tujuan, tetapi pengujian tidak mengisolasi pengaruh tiap fitur.
+
+**Batas pengukuran.** Satu-satunya skenario tersebar yang terlewat adalah BC3. Skor tertingginya 0,544, atau 0,0393 di bawah ambang. Satu kasus belum cukup untuk menetapkan penyebab kegagalan atau menilai seluruh trafik TCP-SYN. Tim memperkirakan tampilan skor tertinggal 2–3 menit. Angka tersebut bukan latensi deteksi terukur. Untuk menghitungnya, cocokkan awal setiap skenario pada `attack_log.csv` dengan alarm pertama yang sesuai pada `alerts.jsonl`, lalu periksa kesiapan riwayat dan jendela transisi pada `scores.jsonl` dalam zona waktu yang sama.
+
+### Rumusan untuk Bab IV
+
+> Pada uji fungsional VM tanggal 1 Januari 2027, tim melaporkan bahwa prototipe mendeteksi empat dari lima skenario carpet bombing. Keempat skenario UDP memicu alarm, termasuk satu skenario multisumber. Skenario TCP-SYN dengan 24 tujuan teramati tidak memicu alarm. Kedua skenario serangan terpusat tidak memicu alarm carpet bombing, sesuai tujuan klasifikasi. Dengan demikian, enam dari tujuh skenario memberikan hasil sesuai harapan pada jendela yang dipilih. Hasil ini mendukung kelayakan integrasi fungsional. Karena pengujian tidak mencakup sesi khusus trafik normal dan log mentah belum diverifikasi, hasil tersebut tidak digunakan untuk memperkirakan tingkat alarm latar atau akurasi operasional.

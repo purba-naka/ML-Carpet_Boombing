@@ -224,6 +224,7 @@ Rujukan: [adapter EVE](../../src/carpet/eve.py), [monitor](../../scripts/suricat
 | VM, 22 Desember 2026 | Dari 19 jendela yang beririsan dengan serangan, 10 menghasilkan skor dan hanya satu memiliki riwayat siap. Alarm LIVE05 tercatat 174,62 detik setelah awal skenario. | Satu alarm tidak cukup untuk menghitung akurasi operasional. Ini bukan uji R3 terbaru. |
 | Audit kolektor, 24 Desember 2026 | Setiap satu dari 52.144 event flow unik muncul dua kali. Konfigurasi ekspor flow ganda berhasil mereproduksi masalah tersebut. | Menghapus duplikasi tidak membuktikan bahwa dua kolektor menghasilkan nilai yang sama. |
 | Integrasi lokal R3, 29 Desember 2026 | Seluruh 16 jendela menghasilkan skor; total 76.500 paket cocok dengan catatan pembangkit. Alarm pertama sekitar 231 detik sejak awal skenario. | Pengujian fungsional lokal, bukan pengukuran performa VM. |
+| VM R3, 1 Januari 2027 | Tim melaporkan hasil sesuai harapan pada 6 dari 7 skenario. | Berdasarkan jendela pilihan dalam laporan tim, belum diverifikasi terhadap log mentah sesi Januari. |
 
 Pada bagian data yang dibandingkan setelah deduplikasi, CICFlowMeter dan EVE masing-masing mencatat 51.969 flow. Namun, jumlah paket berbeda (51.976 dibanding 52.851) dan jumlah byte berbeda (3.325.952 dibanding 5.626.642). Perbedaan ini dapat memengaruhi fitur volume dan intensitas. Koreksi byte konstan tidak dapat diasumsikan berlaku untuk semua protokol.
 
@@ -235,11 +236,17 @@ Pada bagian data yang dibandingkan setelah deduplikasi, CICFlowMeter dan EVE mas
 
 Tiga alarm berasal dari **satu skenario** tersebar. Uji ini menunjukkan bahwa rantai pembacaan event, ekstraksi fitur, pemberian skor, dan pencatatan alarm berfungsi pada skenario lokal. Jangan melaporkannya sebagai akurasi deployment 100%.
 
+### 8.1 Uji fungsional R3 pada VM, 1 Januari 2027
+
+Pada ambang RF 0,5833, tim melaporkan alarm pada **4 dari 5 skenario carpet bombing**. Keempatnya menggunakan UDP, termasuk satu skenario dengan 90 sumber dan 30 tujuan teramati. Satu skenario TCP-SYN dengan 24 tujuan terlewat (skor 0,540–0,544). Kedua skenario terpusat tidak memicu alarm, sesuai tujuan klasifikasi.
+
+Hasil ini dihitung per skenario pada jendela yang dipilih tim, bukan per menit seperti recall offline 88,70%. Jendela transisi dapat memuat dua skenario. Sesi ini tidak menyediakan pengukuran alarm pada trafik normal saja. Lihat [tabel tujuh skenario dan rumusan Bab IV, bagian 9](Laporan_Implementasi_24_Desember.md#9-uji-fungsional-r3-pada-vm-1-januari-2027).
+
 Untuk menyelesaikan evaluasi VM, catat waktu mulai dan akhir skenario, kesiapan riwayat, waktu skor dan alarm, event terlambat, CPU, RAM, serta paket yang hilang. Cocokkan setiap jendela dengan log skenario dan bedakan jendela tanpa skor dari prediksi negatif. Ulangi perbandingan kolektor pada rekaman yang sama. [Audit implementasi](Laporan_Implementasi_24_Desember.md) memuat bukti dan rincian sesi VM.
 
 ## 9. Kesimpulan dan cara memeriksa hasil
 
-Pada uji utama, RF memberikan recall lebih tinggi dan XGB memberikan presisi lebih tinggi. Riwayat subnet mengurangi alarm negatif pada validasi. Batas terpenting hasil ini adalah penggunaan ulang sumber serangan, penurunan recall pada rekonstruksi CIC, serta perbedaan pengukuran antara kolektor offline dan sensor. Prototipe telah menghasilkan alarm secara lokal, tetapi kinerja operasional R3 pada VM belum diketahui.
+Pada uji utama, RF memberikan recall lebih tinggi dan XGB memberikan presisi lebih tinggi. Riwayat subnet mengurangi alarm negatif pada validasi. Batas terpenting hasil ini adalah penggunaan ulang sumber serangan, penurunan recall pada rekonstruksi CIC, serta perbedaan pengukuran antara kolektor offline dan sensor. Uji lokal dan laporan tim VM mendukung fungsi deteksi prototipe. Akurasi operasional dan latensi end-to-end R3 pada VM belum dapat disimpulkan.
 
 Untuk memeriksa hasil dari salinan branch `deploy-realnet`:
 
