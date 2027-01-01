@@ -44,6 +44,52 @@ Hasil di `<WORK>/out/`: `live_alarms.csv` (semua jendela dan alarm) dan `session
 
 Image scorer `carpet-scorer:rn-d39` (`tools/sensor/Dockerfile`) berisi Python 3.12.9 dan paket persis sesuai `requirements-sensor.txt`, jadi Python di VM tidak dipakai. Saat build, image gagal kalau model tidak bisa dimuat. CICFlowMeter dikunci ke commit `98a5ebad` (`tools/cicflowmeter/Dockerfile`).
 
+## Alternatif eksperimen: Suricata EVE pada VM yang sama
+
+Ini jalur terpisah dari D40 dan sesi D. **Biarkan Suricata aktif**. Jangan jalankan `run_sensor.sh` untuk jalur ini. Adapter membaca log lokal satu berkas JSON Lines, bukan alert saja, socket, atau log per thread. Model RF D39, 22 fitur dan ambang 0,5833 tetap. Alarm ML ditulis terpisah; adapter bukan plugin native dan tidak menulis ke EVE.
+
+### 1. Uji kompatibilitas sebelum pemakaian live
+
+Gunakan EVE `event_type=flow` dan CSV CICFlowMeter dari **PCAP lab yang sama**, dengan waktu CSV UTC dan cakupan subnet identik. Periksa arah `src_ip` ke `dest_ip`, `flow.start/end` berzona waktu, `proto`, `flow.pkts_toserver` dan `flow.bytes_toserver`. Arah serta definisi byte belum tentu setara dengan CICFlowMeter. Gunakan direktori keluaran baru. Dari root proyek dengan environment `requirements-sensor.txt`:
+
+```bash
+PYTHONPATH=src python scripts/suricata_monitor.py --eve /data/eve.json \
+  --subnet 203.0.113.0/24 --compare /data/flows.csv --out /tmp/rn-parity-01
+```
+
+Tanpa `--compare`, perintah hanya melakukan replay. Replay memuat semua flow terpilih ke memori; gunakan cuplikan terbatas. `summary.json` mencatat jumlah data ditolak, kunci subnet-menit yang hilang dan jumlah sel berbeda per fitur, skor, riwayat serta alarm. `passed` dalam mode perbandingan mensyaratkan pasangan lengkap, selisih absolut maksimal 1e-9, tanpa data rusak, protokol tak dikenal atau flow melebihi 120 detik. Kode keluar 1 menandakan perbedaan/penolakan; 2 untuk input tidak dapat digunakan. Jangan menganggap kesetaraan pada input sintetis sebagai validasi kedua collector. Jika berbeda, tetap gunakan jalur D40 sebagai referensi. Jangan mengubah ambang untuk memaksa hasil cocok.
+
+### 2. Service Ubuntu untuk uji terpantau
+
+Gunakan Docker Engine dan image `carpet-scorer:rn-d39` yang sudah diuji. Bundle D40 lama tidak menyertakan adapter. Dari checkout branch integrasi, salin dua modul dan unit berikut. Pastikan akun layanan non-root `carpet-eve` sudah ada. Grup pemilik EVE harus punya izin baca file dan akses direktori, termasuk setelah rotasi. Jangan gunakan GID istimewa atau membuka izin baca publik. Sesuaikan subnet dengan jaringan lab.
+
+```bash
+sudo install -D -m 0644 src/carpet/eve.py /opt/carpet/src/carpet/eve.py
+sudo install -D -m 0644 scripts/suricata_monitor.py /opt/carpet/scripts/suricata_monitor.py
+sudo install -m 0644 tools/sensor/carpet-eve.service /etc/systemd/system/
+sudoedit /etc/carpet-eve.env
+```
+
+Isi berkas konfigurasi milik root dengan angka UID/GID aktual dari `id carpet-eve` dan `stat -c %g /var/log/suricata/eve.json`. Contoh ini bukan nilai default:
+
+```ini
+SCORER_UID=990
+SCORER_GID=990
+EVE_GID=991
+SUBNET_ARGS="--subnet 198.51.100.0/24 --subnet 203.0.113.0/24"
+```
+
+```bash
+sudo systemd-analyze verify /etc/systemd/system/carpet-eve.service
+sudo systemctl daemon-reload
+sudo systemctl start carpet-eve
+sudo journalctl -fu carpet-eve
+```
+
+Mode `--follow` mulai dari akhir file, membaca baris baru yang lengkap dan mendeteksi pergantian inode. Restart melewatkan backlog dan mengulang pemanasan lima interval. Rotasi saat pembaca tertinggal dapat kehilangan baris. Jendela dirilis berdasarkan waktu akhir flow teramati dengan grace 120 detik. Saat file sudah terbaca habis, jam VM dikurangi 60 detik (jeda penulisan flow Suricata) juga dipakai, sehingga jendela terakhir tetap keluar sekitar 180 detik setelah berakhir walau trafik berhenti. Event identik dengan `flow_id` disaring dan dihitung di `duplicates`; nilainya seharusnya nol. Konfigurasi bawaan Suricata sudah memuat `- flow`, jangan menambahkannya lagi. Baris yang mulai pada interval yang sudah dirilis ditolak. Pantau `late`, `invalid`, `over_timeout`, `unsupported_protocol` dan `accepted`. Bila ada penolakan, nilai hasil sebagai diagnostik saja.
+
+Periksa `/var/lib/carpet-eve/scores.jsonl` (semua skor) dan `alerts.jsonl` (alarm saja). Gunakan `event_id` untuk korelasi. Pantau ruang disk; tidak ada rotasi output otomatis. Verifikasi juga bahwa alarm Suricata tetap berjalan, ukur waktu `scored_at` terhadap awal window UTC, beban dan packet drop. Hentikan dengan `sudo systemctl stop carpet-eve`; Suricata tidak ikut dihentikan.
+
 ## 2. File yang disalin ke VM sensor
 
 | File atau folder | Keterangan |

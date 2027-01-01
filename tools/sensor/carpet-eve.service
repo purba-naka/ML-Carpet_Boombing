@@ -1,0 +1,17 @@
+[Unit]
+Description=RN-D39 experimental Suricata EVE reader
+After=docker.service suricata.service
+Requires=docker.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/carpet-eve.env
+ExecStartPre=/usr/bin/install -d -m 0750 -o ${SCORER_UID} -g ${SCORER_GID} /var/lib/carpet-eve
+UMask=0027
+ExecStart=/usr/bin/docker run --rm --name carpet-eve --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user ${SCORER_UID}:${SCORER_GID} --group-add ${EVE_GID} --tmpfs /tmp:rw,noexec,nosuid,size=64m -v /var/log/suricata:/input:ro -v /var/lib/carpet-eve:/out -v /opt/carpet/src/carpet/eve.py:/app/src/carpet/eve.py:ro -v /opt/carpet/scripts/suricata_monitor.py:/app/scripts/suricata_monitor.py:ro --entrypoint python carpet-scorer:rn-d39 scripts/suricata_monitor.py --eve /input/eve.json --out /out --follow $SUBNET_ARGS
+ExecStop=/usr/bin/docker stop carpet-eve
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

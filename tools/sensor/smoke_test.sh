@@ -28,7 +28,7 @@ docker run --rm -e TZ=UTC -v "$VOL":/t "$IMG" --watch /t/flows --prefix 203.0.11
   --out /t/out/stream.csv | grep -v '^\[ALARM\]' | tail -2
 
 echo "[smoke] compare with expected_scores.csv"
-docker run --rm -v "$VOL":/t --entrypoint python "$IMG" - <<'EOF'
+docker run --rm -i -v "$VOL":/t --entrypoint python "$IMG" - <<'EOF'
 import sys
 import pandas as pd
 exp = pd.read_csv("/t/out/expected_scores.csv")

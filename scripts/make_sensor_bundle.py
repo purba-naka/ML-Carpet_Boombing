@@ -20,7 +20,7 @@ FILES = [
     "src/carpet/realnet.py", "src/carpet/live.py", "src/carpet/models.py",
     "scripts/live_monitor.py", "scripts/score_flows.py", "scripts/eval_live.py",
     "models/rn_declaration.json", "models/rn_rf.joblib", "models/rn_xgb.joblib",
-    "requirements-sensor.txt", "docs/DEPLOY_SENSOR.md", "docs/SESI_D_PLAN.md",
+    "requirements-sensor.txt", "docs/DEPLOY_SENSOR.md", "docs/SESI_D_PLAN.md", "docs/PANDUAN_PEMASANGAN_SENSOR.md",
     "tools/cicflowmeter/Dockerfile", "tools/sensor/Dockerfile", "tools/sensor/run_sensor.sh",
     "tools/sensor/build_images.sh", "tools/sensor/sensor.env.example", "tools/sensor/smoke_test.sh",
     "tools/sensor/sample/sesiC_subnet2_sorted.csv.gz", "tools/sensor/sample/expected_scores.csv",
@@ -48,9 +48,12 @@ def main() -> None:
             print(f"docker save {image}", flush=True)
             subprocess.run(["docker", "save", "-o", str(dest / "images" / tar), image], check=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", *FILES], capture_output=True, text=True,
+                           cwd=ROOT).stdout.strip()
     (dest / "BUNDLE_INFO.txt").write_bytes(
-        (f"RN sensor bundle (D39 model, D40 rules)\nsource commit: {commit}\n"
-         "start: docs/DEPLOY_SENSOR.md, section 'Pasang di VM sensor'\n").encode("utf-8"))
+        (f"RN sensor bundle (D39 model, D40 rules)\nsource commit: {commit}"
+         f"{' + UNCOMMITTED changes' if dirty else ''}\n"
+         "start: docs/PANDUAN_PEMASANGAN_SENSOR.md\n").encode("utf-8"))
     lines = []
     for p in sorted(dest.rglob("*")):
         if p.is_file() and p.name != "MANIFEST.sha256":
